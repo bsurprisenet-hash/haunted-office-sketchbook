@@ -1,0 +1,3846 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>鬧鬼辦公室 | 速寫本漫畫分層版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #ebe4d5;
+      background-image:
+        radial-gradient(rgba(30, 30, 30, 0.055) 1px, transparent 1px),
+        linear-gradient(135deg, #f6f2e8 0%, #e6dece 100%);
+      background-size: 14px 14px, 100% 100%;
+      font-family: "PingFang HK", "Noto Serif TC", "DFKai-SB", "Microsoft JhengHei", "Heiti TC", serif;
+      color: #1e1e1e;
+      overscroll-behavior: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #rotate-overlay {
+      display: none;
+    }
+    @media (orientation: portrait) and (max-width: 900px) {
+      #rotate-overlay {
+        display: flex;
+      }
+    }
+
+    /* 16:9 速寫本主桌面 */
+    #sketchbook-desk {
+      position: relative;
+      width: min(100vw, calc(100dvh * 16 / 9));
+      height: min(100dvh, calc(100vw * 9 / 16));
+      max-width: 100vw;
+      max-height: 100dvh;
+      background-color: #f6f2e8;
+      background-image:
+        radial-gradient(rgba(120, 108, 94, 0.14) 1px, transparent 1px),
+        linear-gradient(160deg, #f8f5ec 0%, #ede6d6 100%);
+      background-size: 11px 11px, 100% 100%;
+      border: 3px solid #1e1e1e;
+      box-shadow: 0 18px 48px rgba(30, 30, 30, 0.28);
+      overflow: hidden;
+    }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      #sketchbook-desk {
+        width: 100vw;
+        height: 100dvh;
+        border-width: 0;
+      }
+    }
+
+    .pencil-draft-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 左上角水墨飛濺主標題 */
+    #comic-header-title {
+      position: absolute;
+      top: 1.4%;
+      left: 2.2%;
+      z-index: 24;
+      transform: rotate(-2.2deg);
+      pointer-events: none;
+    }
+    .brush-title-text {
+      font-size: clamp(19px, 3.1vw, 34px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #1e1e1e;
+      text-shadow: 2px 2px 0 rgba(246, 242, 232, 0.96), -1px -1px 0 rgba(246, 242, 232, 0.9);
+      line-height: 1.05;
+    }
+    .phase-sub-pill {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 1px 10px;
+      background: #f9f6ef;
+      border: 2px solid #1e1e1e;
+      border-radius: 999px;
+      box-shadow: 2px 2px 0 #1e1e1e;
+      font-size: clamp(10px, 1.25vw, 13px);
+      font-weight: 800;
+      color: #1e1e1e;
+    }
+
+    /* 頂部功能小按鈕 */
+    #top-mini-tools {
+      position: absolute;
+      top: 1.6%;
+      left: 22.8%;
+      z-index: 26;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 頂部中央：金屬線圈筆記本狀態列 */
+    #spiral-notebook-hud {
+      position: absolute;
+      top: 2.1%;
+      left: 34.2%;
+      width: 35.4%;
+      z-index: 24;
+      transform: rotate(-1.4deg);
+      background: linear-gradient(180deg, #faf7f0 0%, #ede5d4 100%);
+      border: 2.5px solid #1e1e1e;
+      border-radius: 4px;
+      box-shadow: 3px 3px 0 #1e1e1e;
+      padding: 6px 10px;
+    }
+    .spiral-rings {
+      position: absolute;
+      top: -8px;
+      left: 8px;
+      right: 8px;
+      height: 12px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .spiral-ring {
+      width: 6px;
+      height: 13px;
+      border: 2px solid #1e1e1e;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #d7d0c4, #ffffff, #9e9689);
+    }
+
+    /* 中央主斜角漫畫框容器 */
+    #main-comic-frame {
+      position: absolute;
+      top: 13.5%;
+      left: 2.2%;
+      width: 78.5%;
+      height: 69.5%;
+      z-index: 10;
+      clip-path: polygon(1.6% 0%, 100% 0%, 98.2% 100%, 0% 98.4%);
+      background: #e9e2d3;
+      filter: drop-shadow(4px 4px 0 #1e1e1e);
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #main-frame-ink-border {
+      position: absolute;
+      top: 13.5%;
+      left: 2.2%;
+      width: 78.5%;
+      height: 69.5%;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    /* 右上角：重疊斜角老細特寫漫畫框 */
+    #boss-inset-panel {
+      position: absolute;
+      top: 1.4%;
+      right: 1.6%;
+      width: 24.8%;
+      height: 29.8%;
+      z-index: 25;
+      transform: rotate(-1.5deg);
+      filter: drop-shadow(3px 4px 0 #1e1e1e);
+      transition: transform 0.18s ease;
+    }
+    #boss-inset-inner {
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(4% 2%, 100% 0%, 96% 97%, 0% 100%);
+      background: #f9f6ef;
+      overflow: hidden;
+      position: relative;
+    }
+    #boss-inset-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @keyframes frameWarn {
+      0%, 100% { filter: drop-shadow(3px 4px 0 #1e1e1e); }
+      50% { filter: drop-shadow(0 0 12px rgba(201, 93, 76, 0.92)); }
+    }
+    .inset-alert { animation: frameWarn 0.35s infinite; }
+
+    /* 底部操作列 */
+    #bottom-deck {
+      position: absolute;
+      bottom: 1.8%;
+      left: 2.8%;
+      right: 8.5%;
+      height: 13.2%;
+      min-height: 44px;
+      z-index: 25;
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .sketch-btn {
+      position: relative;
+      border: 2.4px solid #1e1e1e;
+      border-radius: 7px;
+      box-shadow: 2.5px 2.5px 0 #1e1e1e;
+      transition: transform 0.05s ease, box-shadow 0.05s ease;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .sketch-btn:active, .sketch-btn.is-holding {
+      transform: translate(2px, 2px);
+      box-shadow: 0.5px 0.5px 0 #1e1e1e;
+    }
+
+    @keyframes tapBounce {
+      0% { transform: scale(0.93) translate(1.5px, 1.5px); }
+      60% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .tap-bounce { animation: tapBounce 0.13s ease-out; }
+
+    .btn-work-style {
+      background: linear-gradient(180deg, #faf5e8 0%, #eadec5 100%);
+      color: #1e1e1e;
+    }
+    .btn-work-style.is-boosted {
+      background: linear-gradient(135deg, #f3d299 0%, #df9b5c 100%);
+    }
+
+    .trap-tint-lights { background: linear-gradient(180deg, #eaf5dd 0%, #d5e8c0 100%); }
+    .trap-tint-printer { background: linear-gradient(180deg, #fae2dc 0%, #f1c6bc 100%); }
+    .trap-tint-ac { background: linear-gradient(180deg, #e1f1fa 0%, #c6e2f2 100%); }
+    .trap-tint-speaker { background: linear-gradient(180deg, #f7eedb 0%, #ead9b9 100%); }
+    .trap-tint-water { background: linear-gradient(180deg, #e4ecf7 0%, #cbd9ed 100%); }
+    .trap-tint-ghost { background: linear-gradient(180deg, #eee6f5 0%, #ddd0eb 100%); }
+
+    @keyframes overchargeGlow {
+      0%, 100% { box-shadow: 2.5px 2.5px 0 #1e1e1e, 0 0 8px rgba(201, 93, 76, 0.7); }
+      50% { box-shadow: 2.5px 2.5px 0 #1e1e1e, 0 0 15px rgba(217, 147, 90, 0.95); }
+    }
+    .is-overcharged {
+      animation: overchargeGlow 1.1s infinite;
+      border-color: #9e3829;
+    }
+
+    .remote-used {
+      opacity: 0.48;
+      filter: grayscale(0.6);
+      box-shadow: none;
+    }
+    .remote-disabled {
+      opacity: 0.42;
+      background: #e5dfd3 !important;
+      box-shadow: none;
+    }
+
+    .btn-escape-style {
+      background: linear-gradient(180deg, #f8f2e4 0%, #e4d8be 100%);
+      color: #1e1e1e;
+    }
+
+    @keyframes goldBarShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .bar-golden {
+      background: linear-gradient(90deg, #d89454, #f7e1a8, #c77d3b, #f0cd86) !important;
+      background-size: 200% 200% !important;
+      animation: goldBarShift 1.4s ease infinite;
+    }
+
+    @keyframes cutinPop {
+      0% { transform: scale(1.12) rotate(-1.5deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .cutin-pop-anim { animation: cutinPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .comic-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(30, 30, 30, 0.48);
+    }
+    .comic-modal-backdrop.hidden { display: none; }
+
+    .comic-sheet {
+      background-color: rgba(248, 245, 238, 0.97);
+      background-image: radial-gradient(rgba(120, 108, 94, 0.12) 1px, transparent 1px);
+      background-size: 9px 9px;
+      border: 3px solid #1e1e1e;
+      border-radius: 6px;
+      box-shadow: 5px 5px 0 #1e1e1e;
+    }
+
+    #drag-drop-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(246, 242, 232, 0.93);
+      border: 4px dashed #c95d4c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #drag-drop-overlay.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <!-- 豎屏轉橫屏提示 -->
+  <div id="rotate-overlay" class="fixed inset-0 z-50 bg-[#f6f2e8] flex-col items-center justify-center p-6 text-center">
+    <div class="text-5xl mb-3 animate-bounce">📱🔄</div>
+    <h2 class="text-2xl font-black text-[#1e1e1e] mb-1">請將手機轉為橫向 (16:9)</h2>
+    <p class="text-sm font-bold text-[#5c524a]">展開速寫本雙頁漫畫分鏡，體驗最佳雙手操作！</p>
+  </div>
+
+  <!-- 16:9 速寫本主桌面 -->
+  <div id="sketchbook-desk">
+    <!-- 邊緣鉛筆草稿線與右下角黑墨針管筆 -->
+    <svg class="pencil-draft-svg" viewBox="0 0 1280 720" preserveAspectRatio="none">
+      <g stroke="rgba(130, 118, 104, 0.42)" stroke-width="1.2" fill="none">
+        <line x1="12" y1="24" x2="430" y2="6" />
+        <line x1="22" y1="4" x2="8" y2="630" />
+        <line x1="0" y1="608" x2="1140" y2="594" />
+        <line x1="1048" y1="225" x2="1275" y2="215" />
+        <line x1="1065" y1="225" x2="1065" y2="596" />
+        <rect x="1080" y="340" width="135" height="90" />
+        <path d="M1115 390 L1145 390 L1140 422 L1120 422 Z" />
+        <ellipse cx="1130" cy="368" rx="18" ry="22" />
+        <line x1="1065" y1="468" x2="1275" y2="462" />
+      </g>
+      <!-- 右下角黑墨針管筆 -->
+      <g transform="translate(1032, 594) rotate(-8)">
+        <ellipse cx="125" cy="18" rx="135" ry="7" fill="rgba(30, 30, 30, 0.16)" />
+        <polygon points="0,0 16,-2.2 16,2.2" fill="#1e1e1e" />
+        <rect x="16" y="-4" width="18" height="8" fill="#d8d3c8" stroke="#1e1e1e" stroke-width="1.6" />
+        <polygon points="34,-4.5 76,-9.5 76,9.5 34,4.5" fill="#2e2926" stroke="#1e1e1e" stroke-width="1.8" />
+        <rect x="76" y="-10" width="195" height="20" rx="2" fill="#231f1d" stroke="#1e1e1e" stroke-width="2" />
+        <line x1="84" y1="-5" x2="262" y2="-5" stroke="rgba(255,255,255,0.28)" stroke-width="2" />
+        <rect x="96" y="-10" width="6" height="20" fill="#8b8378" stroke="#1e1e1e" stroke-width="1.2" />
+      </g>
+    </svg>
+
+    <!-- 1. 左上角水墨飛濺主標題 -->
+    <div id="comic-header-title">
+      <div class="flex items-center gap-1">
+        <span class="text-sm opacity-75">✒️</span>
+        <h1 class="brush-title-text">鬧鬼辦公室</h1>
+        <span class="text-xs opacity-75">💦</span>
+      </div>
+      <div id="phase-sub-banner" class="phase-sub-pill">第一階段：上班潛伏期</div>
+    </div>
+
+    <!-- 頂部功能小按鈕 -->
+    <div id="top-mini-tools">
+      <button id="btn-open-gallery-hud" type="button" class="sketch-btn bg-[#f5e3b8] px-2 py-1 text-[10px] sm:text-xs font-black text-[#1e1e1e] flex items-center gap-1" title="6大結局圖鑑">
+        <span>📖</span><span class="hidden sm:inline">結局圖鑑</span>
+      </button>
+      <button id="btn-open-sprites" type="button" class="sketch-btn bg-[#faf6ed] px-2 py-1 text-[10px] sm:text-xs font-black text-[#1e1e1e] flex items-center gap-1" title="匯入 7 張漫畫圖">
+        <span>🖼️</span><span class="hidden sm:inline">匯入 7 張漫畫圖</span>
+      </button>
+      <button id="btn-mute" type="button" class="sketch-btn bg-[#faf6ed] w-7 h-7 flex items-center justify-center text-xs" aria-label="切換音效">
+        🔊
+      </button>
+    </div>
+
+    <!-- 2. 頂部中央：金屬線圈筆記本狀態列 -->
+    <div id="spiral-notebook-hud">
+      <div class="spiral-rings">
+        <span class="spiral-ring"></span><span class="spiral-ring"></span><span class="spiral-ring"></span>
+        <span class="spiral-ring"></span><span class="spiral-ring"></span><span class="spiral-ring"></span>
+        <span class="spiral-ring"></span><span class="spiral-ring"></span><span class="spiral-ring"></span>
+        <span class="spiral-ring"></span><span class="spiral-ring"></span><span class="spiral-ring"></span>
+      </div>
+
+      <!-- Phase 1 進度 + 時鐘 -->
+      <div id="hud-p1-content">
+        <div class="flex items-center justify-between text-[10px] sm:text-xs font-black text-[#1e1e1e] mb-1">
+          <div class="flex items-center gap-1 truncate">
+            <span>💼</span>
+            <span id="hud-work-label">工作 0 / 160</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="hud-strikes-mini" class="text-[10px] tracking-tighter" title="斷正次數">💢0/3</span>
+            <span class="font-mono bg-[#f9f6ef] border border-[#1e1e1e] px-1.5 rounded text-[10px] sm:text-xs">🕒 <span id="hud-clock">09:00</span></span>
+          </div>
+        </div>
+        <div class="w-full h-3 bg-[#e5dcc9] border-2 border-[#1e1e1e] rounded-sm overflow-hidden">
+          <div id="hud-work-bar" class="h-full bg-gradient-to-r from-[#85a58d] to-[#c7be82] transition-all duration-75" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Phase 2 收工率 -->
+      <div id="hud-p2-content" class="hidden">
+        <div class="flex items-center justify-between text-[10px] sm:text-xs font-black text-[#1e1e1e] mb-1">
+          <div class="flex items-center gap-1">
+            <span>👻</span>
+            <span id="hud-escape-label">收工率 10%</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="hud-p2-work-tag" class="text-[9px] px-1 rounded bg-[#7a9b85] text-[#f9f6ef]">達標</span>
+            <span class="font-mono bg-[#f9f6ef] border border-[#1e1e1e] px-1.5 rounded text-[10px] sm:text-xs">🕒 18:00</span>
+          </div>
+        </div>
+        <div class="w-full h-3 bg-[#e5dcc9] border-2 border-[#1e1e1e] rounded-sm overflow-hidden">
+          <div id="hud-escape-bar" class="h-full bg-gradient-to-r from-[#7a9b85] via-[#d9935a] to-[#c95d4c] transition-all duration-300" style="width: 10%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 中央主斜角漫畫框 -->
+    <div id="main-comic-frame">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- 浮動漫畫提示氣泡 -->
+      <div id="stage-toast" class="hidden pointer-events-none absolute inset-x-6 bottom-2 z-20 flex justify-center">
+        <div id="stage-toast-text" class="bg-[#faf7f0]/95 border-2 border-[#1e1e1e] px-3 py-1 rounded shadow-[2px_2px_0_#1e1e1e] text-[10px] sm:text-xs font-black text-[#1e1e1e] text-center"></div>
+      </div>
+
+      <!-- Combo 橫幅 -->
+      <div id="combo-banner" class="hidden pointer-events-none absolute inset-x-6 top-3 z-25 flex justify-center">
+        <div id="combo-banner-text" class="bg-[#f3d299] border-2.5 border-[#1e1e1e] px-4 py-1 rounded shadow-[3px_3px_0_#1e1e1e] text-xs sm:text-base font-black text-[#1e1e1e]">
+          👻 猛鬼降臨 COMBO！
+        </div>
+      </div>
+
+      <!-- Phase 2 觸發機關後的【斜角雙特寫分鏡】彈窗 -->
+      <div id="p2-cutin-modal" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-[#1e1e1e]/42 p-2 cursor-pointer" title="點擊繼續">
+        <canvas id="p2-cutin-canvas" width="700" height="280" class="cutin-pop-anim max-w-[96%] max-h-[96%] w-auto h-auto block"></canvas>
+      </div>
+    </div>
+
+    <!-- 主漫畫框 3.5px 粗墨線疊層 SVG -->
+    <svg id="main-frame-ink-border" viewBox="0 0 1000 500" preserveAspectRatio="none">
+      <polygon points="16,2 998,2 982,498 2,492" fill="none" stroke="#1e1e1e" stroke-width="3.5" stroke-linejoin="round" />
+    </svg>
+
+    <!-- 4. 右上角：重疊斜角老細特寫漫畫框 -->
+    <div id="boss-inset-panel">
+      <div id="boss-inset-inner">
+        <canvas id="boss-inset-canvas" width="320" height="220"></canvas>
+      </div>
+      <svg class="pointer-events-none absolute inset-0 w-full h-full" viewBox="0 0 320 220" preserveAspectRatio="none">
+        <polygon points="13,5 318,2 307,213 2,218" fill="none" stroke="#1e1e1e" stroke-width="3.5" stroke-linejoin="round" />
+      </svg>
+    </div>
+
+    <!-- 5. 底部操作區 -->
+    <div id="bottom-deck">
+      <!-- PHASE 1 控制列 -->
+      <div id="controls-p1" class="w-full h-full flex items-stretch gap-2">
+        <button id="btn-work" type="button" class="sketch-btn btn-work-style w-[24%] flex flex-col items-center justify-center px-2 py-1 text-center shrink-0">
+          <div class="flex items-center gap-1">
+            <span class="text-base sm:text-xl">💻</span>
+            <span id="btn-work-title" class="text-xs sm:text-base font-black">瘋狂扮工</span>
+          </div>
+          <div id="btn-work-sub" class="text-[9px] sm:text-[10px] font-bold text-[#5c524a] leading-tight mt-0.5">長按衝 160 (無上限)</div>
+        </button>
+
+        <div class="flex-1 grid grid-cols-6 gap-1.5">
+          <button id="trap-btn-lights" type="button" class="sketch-btn trap-tint-lights flex flex-col items-center justify-center px-1 py-0.5 text-center">
+            <div class="text-xs sm:text-sm font-black leading-tight">💡 閃燈</div>
+            <div class="trap-pct font-mono text-[10px] sm:text-xs font-black text-[#1e1e1e]">0%</div>
+            <div class="w-[82%] h-1.5 bg-[#ffffff]/80 border border-[#1e1e1e] rounded-sm overflow-hidden mt-0.5">
+              <div class="trap-bar h-full bg-[#6d9468]" style="width: 0%;"></div>
+            </div>
+          </button>
+
+          <button id="trap-btn-printer" type="button" class="sketch-btn trap-tint-printer flex flex-col items-center justify-center px-1 py-0.5 text-center">
+            <div class="text-xs sm:text-sm font-black leading-tight">🖨️ 影印機</div>
+            <div class="trap-pct font-mono text-[10px] sm:text-xs font-black text-[#1e1e1e]">0%</div>
+            <div class="w-[82%] h-1.5 bg-[#ffffff]/80 border border-[#1e1e1e] rounded-sm overflow-hidden mt-0.5">
+              <div class="trap-bar h-full bg-[#c95d4c]" style="width: 0%;"></div>
+            </div>
+          </button>
+
+          <button id="trap-btn-ac" type="button" class="sketch-btn trap-tint-ac flex flex-col items-center justify-center px-1 py-0.5 text-center">
+            <div class="text-xs sm:text-sm font-black leading-tight">❄️ 冷氣</div>
+            <div class="trap-pct font-mono text-[10px] sm:text-xs font-black text-[#1e1e1e]">0%</div>
+            <div class="w-[82%] h-1.5 bg-[#ffffff]/80 border border-[#1e1e1e] rounded-sm overflow-hidden mt-0.5">
+              <div class="trap-bar h-full bg-[#5a89ad]" style="width: 0%;"></div>
+            </div>
+          </button>
+
+          <button id="trap-btn-speaker" type="button" class="sketch-btn trap-tint-speaker flex flex-col items-center justify-center px-1 py-0.5 text-center">
+            <div class="text-xs sm:text-sm font-black leading-tight">🔊 喇叭</div>
+            <div class="trap-pct font-mono text-[10px] sm:text-xs font-black text-[#1e1e1e]">0%</div>
+            <div class="w-[82%] h-1.5 bg-[#ffffff]/80 border border-[#1e1e1e] rounded-sm overflow-hidden mt-0.5">
+              <div class="trap-bar h-full bg-[#c98842]" style="width: 0%;"></div>
+            </div>
+          </button>
+
+          <button id="trap-btn-water" type="button" class="sketch-btn trap-tint-water flex flex-col items-center justify-center px-1 py-0.5 text-center">
+            <div class="text-xs sm:text-sm font-black leading-tight">🚰 飲水機</div>
+            <div class="trap-pct font-mono text-[10px] sm:text-xs font-black text-[#1e1e1e]">0%</div>
+            <div class="w-[82%] h-1.5 bg-[#ffffff]/80 border border-[#1e1e1e] rounded-sm overflow-hidden mt-0.5">
+              <div class="trap-bar h-full bg-[#5679a6]" style="width: 0%;"></div>
+            </div>
+          </button>
+
+          <button id="trap-btn-ghost" type="button" class="sketch-btn trap-tint-ghost flex flex-col items-center justify-center px-1 py-0.5 text-center">
+            <div class="text-xs sm:text-sm font-black leading-tight">🧥 衣架假髮</div>
+            <div class="trap-pct font-mono text-[10px] sm:text-xs font-black text-[#1e1e1e]">0%</div>
+            <div class="w-[82%] h-1.5 bg-[#ffffff]/80 border border-[#1e1e1e] rounded-sm overflow-hidden mt-0.5">
+              <div class="trap-bar h-full bg-[#81699e]" style="width: 0%;"></div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- PHASE 2 控制列 -->
+      <div id="controls-p2" class="hidden w-full h-full flex items-stretch gap-2">
+        <div class="flex-1 grid grid-cols-6 gap-1.5">
+          <button id="remote-btn-lights" type="button" class="sketch-btn trap-tint-lights flex flex-col items-center justify-center px-1 py-0.5 text-center">
+            <div class="text-xs sm:text-sm font-black leading-tight">💡 閃燈</div>
+            <div class="remote-sub text-[9px] sm:text-[10px] font-bold text-[#1e1e1e] truncate w-full">未安裝</div>
+          </button>
+          <button id="remote-btn-printer" type="button" class="sketch-btn trap-tint-printer flex flex-col items-center justify-center px-1 py-0.5 text-center">
+            <div class="text-xs sm:text-sm font-black leading-tight">🖨️ 影印機</div>
+            <div class="remote-sub text-[9px] sm:text-[10px] font-bold text-[#1e1e1e] truncate w-full">未安裝</div>
+          </button>
+          <button id="remote-btn-ac" type="button" class="sketch-btn trap-tint-ac flex flex-col items-center justify-center px-1 py-0.5 text-center">
+            <div class="text-xs sm:text-sm font-black leading-tight">❄️ 冷氣</div>
+            <div class="remote-sub text-[9px] sm:text-[10px] font-bold text-[#1e1e1e] truncate w-full">未安裝</div>
+          </button>
+          <button id="remote-btn-speaker" type="button" class="sketch-btn trap-tint-speaker flex flex-col items-center justify-center px-1 py-0.5 text-center">
+            <div class="text-xs sm:text-sm font-black leading-tight">🔊 喇叭</div>
+            <div class="remote-sub text-[9px] sm:text-[10px] font-bold text-[#1e1e1e] truncate w-full">未安裝</div>
+          </button>
+          <button id="remote-btn-water" type="button" class="sketch-btn trap-tint-water flex flex-col items-center justify-center px-1 py-0.5 text-center">
+            <div class="text-xs sm:text-sm font-black leading-tight">🚰 飲水機</div>
+            <div class="remote-sub text-[9px] sm:text-[10px] font-bold text-[#1e1e1e] truncate w-full">未安裝</div>
+          </button>
+          <button id="remote-btn-ghost" type="button" class="sketch-btn trap-tint-ghost flex flex-col items-center justify-center px-1 py-0.5 text-center">
+            <div class="text-xs sm:text-sm font-black leading-tight">🧥 衣架假髮</div>
+            <div class="remote-sub text-[9px] sm:text-[10px] font-bold text-[#1e1e1e] truncate w-full">未安裝</div>
+          </button>
+        </div>
+
+        <button id="btn-escape" type="button" class="sketch-btn btn-escape-style w-[24%] flex flex-col items-center justify-center px-2 py-1 text-center shrink-0">
+          <div class="text-xs sm:text-base font-black leading-tight">🏃 執包袱閃人！</div>
+          <div id="p2-rate-mini" class="text-[10px] sm:text-xs font-black text-[#c95d4c] mt-0.5">收工機率 10%</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 透明速寫紙封面彈窗 ==================== -->
+    <div id="modal-start" class="comic-modal-backdrop">
+      <div class="comic-sheet w-full max-w-[610px] p-3.5 sm:p-4 flex flex-col gap-2.5 text-center">
+        <div>
+          <div class="inline-block bg-[#1e1e1e] text-[#faf7f0] text-[10px] font-black px-2 py-0.5 rounded-sm mb-1">手繪墨線水彩互動漫畫</div>
+          <h2 class="text-2xl sm:text-3xl font-black text-[#1e1e1e] tracking-wide">鬧鬼辦公室</h2>
+          <p class="text-xs font-bold text-[#5c524a] mt-0.5">白天扮工偷裝機關 · 18:00 見招拆招嚇走老細！</p>
+        </div>
+
+        <!-- 一鍵匯入 7 張漫畫圖面板 -->
+        <div class="bg-[#faf7f0] border-2 border-[#1e1e1e] rounded p-2.5 shadow-[2px_2px_0_#1e1e1e] text-left">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div>
+              <div class="text-xs sm:text-sm font-black text-[#c95d4c]">🖼️ 匯入 7 張漫畫圖（支援多選或直接拖曳到畫面）</div>
+              <div id="start-comic-status" class="text-[10px] font-bold text-[#5c524a]">目前已套用：0 / 7 張自訂漫畫圖（內建手繪水彩立繪已就緒）</div>
+            </div>
+            <label class="sketch-btn bg-[#f3d299] text-[#1e1e1e] px-2.5 py-1.5 text-xs font-black cursor-pointer shrink-0">
+              📂 一次選取 7 張
+              <input id="input-start-batch" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+          <div id="start-thumb-strip" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-left">
+          <div class="bg-[#faf7f0] border-2 border-[#1e1e1e] rounded p-2 shadow-[2px_2px_0_#1e1e1e]">
+            <div class="text-[11px] font-black text-[#c95d4c] mb-0.5">① 上班潛伏期 (60秒)</div>
+            <p class="text-[10px] font-bold text-[#1e1e1e] leading-snug">
+              長按「💻 瘋狂扮工」衝上 160（無上限金色捲王加成）；狂點 6 大機關最高衝破 <span class="text-[#c95d4c]">200% 🔥爆錶</span>！
+            </p>
+          </div>
+          <div class="bg-[#faf7f0] border-2 border-[#1e1e1e] rounded p-2 shadow-[2px_2px_0_#1e1e1e]">
+            <div class="text-[11px] font-black text-[#5a89ad] mb-0.5">② 18:00 收工攻防戰</div>
+            <p class="text-[10px] font-bold text-[#1e1e1e] leading-snug">
+              睇實右上角斜角框老細嘅<span class="text-[#5a89ad]">「強裝鎮定」</span>招式，揀啱剋制機關觸發<span class="text-[#c95d4c]">🎯 一擊破防</span>！
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-start-game" type="button" class="sketch-btn bg-[#86a88e] text-[#faf7f0] flex-1 py-2.5 text-sm sm:text-base font-black tracking-wider">
+            ▶ 開始工作
+          </button>
+          <button id="btn-open-gallery-start" type="button" class="sketch-btn bg-[#f3d299] text-[#1e1e1e] px-3.5 py-2.5 text-xs sm:text-sm font-black shrink-0">
+            📖 6大結局圖鑑
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 收工判定輪盤彈窗 ==================== -->
+    <div id="modal-rolling" class="comic-modal-backdrop hidden">
+      <div class="comic-sheet w-full max-w-[420px] p-5 text-center">
+        <div class="text-3xl mb-1">🎲</div>
+        <h2 class="text-xl font-black text-[#1e1e1e] mb-1">正在執包袱偷走…</h2>
+        <p id="rolling-text" class="text-xs sm:text-sm font-bold text-[#5c524a] mb-3">目前收工成功率：50%</p>
+        <div class="w-full h-5 bg-[#e5dcc9] border-2 border-[#1e1e1e] rounded overflow-hidden shadow-[2px_2px_0_#1e1e1e]">
+          <div id="rolling-bar" class="h-full bg-gradient-to-r from-[#7a9b85] via-[#d9935a] to-[#c95d4c] transition-all duration-75" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 6大多格斜角漫畫結局彈窗 ==================== -->
+    <div id="modal-ending" class="comic-modal-backdrop hidden">
+      <div class="comic-sheet w-full max-w-[760px] max-h-[95%] p-3.5 sm:p-4 flex flex-row items-stretch gap-3.5 overflow-hidden">
+        <div class="w-[57%] flex flex-col justify-between gap-1.5 shrink-0">
+          <div class="relative w-full aspect-[16/10] bg-[#f6f2e8] border-2.5 border-[#1e1e1e] shadow-[3px_3px_0_#1e1e1e] overflow-hidden rounded-sm">
+            <canvas id="ending-canvas" width="560" height="350" class="w-full h-full block"></canvas>
+            <div id="end-rank-tag" class="absolute top-1.5 left-1.5 px-2 py-0.5 border-2 border-[#1e1e1e] font-black text-xs shadow-[2px_2px_0_#1e1e1e] bg-[#f3d299] text-[#1e1e1e] rounded-sm">
+              SSR 大勝
+            </div>
+          </div>
+          <div class="grid grid-cols-4 gap-1 text-[9px] sm:text-[10px] text-center font-bold">
+            <div class="bg-[#faf7f0] border border-[#1e1e1e] py-0.5 px-1 rounded-sm">
+              <div class="text-[#77706a] text-[8px]">工作</div>
+              <div id="stat-work" class="text-[#5a89ad] truncate">160/160</div>
+            </div>
+            <div class="bg-[#faf7f0] border border-[#1e1e1e] py-0.5 px-1 rounded-sm">
+              <div class="text-[#77706a] text-[8px]">機關</div>
+              <div id="stat-traps" class="text-[#c95d4c] truncate">3/1🔥</div>
+            </div>
+            <div class="bg-[#faf7f0] border border-[#1e1e1e] py-0.5 px-1 rounded-sm">
+              <div class="text-[#77706a] text-[8px]">斷正</div>
+              <div id="stat-caught" class="text-[#c95d4c]">0次</div>
+            </div>
+            <div class="bg-[#faf7f0] border border-[#1e1e1e] py-0.5 px-1 rounded-sm">
+              <div class="text-[#77706a] text-[8px]">收工率</div>
+              <div id="stat-rate" class="text-[#6d9468]">85%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
+          <div>
+            <div id="end-num-tag" class="inline-block bg-[#1e1e1e] text-[#faf7f0] text-[10px] font-bold px-2 py-0.5 mb-1 rounded-sm">結局 1 / 6</div>
+            <h2 id="end-title" class="text-base sm:text-xl font-black text-[#1e1e1e] leading-tight mb-1.5">【絕塵而去・老細快過高鐵】</h2>
+            <div id="end-desc" class="bg-[#efe9dc] border-2 border-[#1e1e1e] rounded p-2.5 text-[11px] sm:text-xs font-bold text-[#1e1e1e] leading-relaxed shadow-[2px_2px_0_#1e1e1e]">
+              旁白
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <button id="btn-restart-game" type="button" class="sketch-btn bg-[#86a88e] text-[#faf7f0] w-full py-2 text-xs sm:text-sm font-black tracking-wider">
+              🔄 再玩一局 (挑戰明日)
+            </button>
+            <button id="btn-open-gallery-end" type="button" class="sketch-btn bg-[#f3d299] text-[#1e1e1e] w-full py-1.5 text-xs font-black tracking-wide">
+              📖 瀏覽 6 大結局圖鑑
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 📖 6大結局圖鑑彈窗 ==================== -->
+    <div id="modal-gallery" class="comic-modal-backdrop hidden">
+      <div class="comic-sheet w-full max-w-[760px] max-h-[95%] p-3.5 flex flex-col gap-2 overflow-hidden">
+        <div class="flex items-center justify-between gap-2 border-b-2 border-[#1e1e1e] pb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="bg-[#7a9b85] text-[#faf7f0] border border-[#1e1e1e] px-2 py-0.5 text-xs font-bold rounded-sm">斜角漫畫珍藏</span>
+            <h2 class="text-base sm:text-lg font-black text-[#1e1e1e]">📖 6 大結局圖鑑</h2>
+            <span id="gallery-unlock-count" class="text-xs font-bold bg-[#faf7f0] border border-[#1e1e1e] px-2 py-0.5 rounded-sm">已解鎖 0 / 6</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-toggle-preview-all" type="button" class="sketch-btn bg-[#f3d299] text-[#1e1e1e] px-2.5 py-1 text-xs font-black">
+              👁️ 預覽全部：關
+            </button>
+            <button id="btn-close-gallery" type="button" class="sketch-btn bg-[#faf7f0] text-[#1e1e1e] px-2.5 py-1 text-xs font-black">✕ 返回</button>
+          </div>
+        </div>
+        <div id="gallery-grid" class="grid grid-cols-3 grid-rows-2 gap-2 flex-1 min-h-0"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 🖼️ 7張分離漫畫圖層檢視抽屜 ==================== -->
+    <div id="modal-sprites" class="comic-modal-backdrop hidden">
+      <div class="comic-sheet w-full max-w-[760px] max-h-[94%] p-3.5 flex flex-col gap-2 overflow-hidden">
+        <div class="flex items-center justify-between gap-2 border-b-2 border-[#1e1e1e] pb-1.5">
+          <div>
+            <h2 class="text-sm sm:text-lg font-black text-[#1e1e1e]">🖼️ 雙層漫畫圖層引擎（內建手繪水彩立繪 ＋ 匯入 7 張漫畫圖自動去背）</h2>
+            <p class="text-[10px] text-[#5c524a] font-bold">內建手繪離線畫布立繪已即時就緒；如需替換為自訂圖檔，可隨時批次匯入並自動進行邊緣洪水填充去背</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label class="sketch-btn bg-[#86a88e] text-[#faf7f0] px-2.5 py-1 text-xs font-black cursor-pointer">
+              📂 批次匯入圖檔
+              <input id="input-batch-sprites" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+            <button id="btn-reset-sprites" type="button" class="sketch-btn bg-[#fae2dc] text-[#1e1e1e] px-2 py-1 text-xs font-black">還原內建手繪</button>
+            <button id="btn-close-sprites" type="button" class="sketch-btn bg-[#faf7f0] text-[#1e1e1e] px-2.5 py-1 text-xs font-black">✕ 關閉</button>
+          </div>
+        </div>
+        <div id="sprite-slots-grid" class="grid grid-cols-4 gap-2 overflow-y-auto pr-1 flex-1"></div>
+      </div>
+    </div>
+
+    <!-- 全螢幕拖曳圖片提示覆蓋層 -->
+    <div id="drag-drop-overlay" class="hidden">
+      <div class="text-5xl mb-2 animate-bounce">🖼️✨</div>
+      <div class="text-xl sm:text-2xl font-black text-[#1e1e1e]">放開滑鼠，即刻自動分類並去背套入 7 張漫畫圖！</div>
+      <div class="text-xs sm:text-sm font-bold text-[#5c524a] mt-1">支援任意檔名（智能識別白天/黃昏背景、綠恤衫主角、藍西裝老細）</div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. Web Audio 漫畫合成音效引擎 (100% try/catch 安全防護) ====================
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.lastTypeTime = 0;
+      }
+
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playTone(freq, type = 'sine', duration = 0.08, gainVal = 0.07, endFreq = null) {
+        if (this.muted) return;
+        try {
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+          }
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      playTyping(boosted = false) {
+        const now = performance.now();
+        if (now - this.lastTypeTime < (boosted ? 65 : 95)) return;
+        this.lastTypeTime = now;
+        const base = boosted ? 620 : 440;
+        this.playTone(base + Math.random() * 140, 'triangle', 0.035, 0.045);
+      }
+
+      playTapClick(pct) {
+        const pitch = 340 + Math.min(200, pct) * 2.2;
+        this.playTone(pitch, 'sine', 0.055, 0.06, pitch * 1.18);
+      }
+
+      playTrapReady() {
+        this.playTone(523.25, 'triangle', 0.09, 0.08);
+        setTimeout(() => this.playTone(659.25, 'triangle', 0.09, 0.08), 65);
+        setTimeout(() => this.playTone(783.99, 'triangle', 0.14, 0.09), 130);
+      }
+
+      playOverchargeZap() {
+        this.playTone(680, 'sawtooth', 0.12, 0.07, 1180);
+        setTimeout(() => this.playTone(980, 'triangle', 0.16, 0.08, 1360), 80);
+      }
+
+      playOverworkChime() {
+        this.playTone(587.33, 'sine', 0.1, 0.08);
+        setTimeout(() => this.playTone(880, 'sine', 0.18, 0.09), 90);
+      }
+
+      playWarnHeartbeat() {
+        this.playTone(130, 'sine', 0.11, 0.11, 65);
+        setTimeout(() => this.playTone(115, 'sine', 0.13, 0.1, 55), 140);
+      }
+
+      playForeshadowCue() {
+        this.playTone(466.16, 'triangle', 0.08, 0.07);
+        setTimeout(() => this.playTone(622.25, 'triangle', 0.11, 0.07), 85);
+      }
+
+      playEventCue(evKey) {
+        if (evKey === 'FAKE_OUT' || evKey === 'HOVER_DESK') {
+          this.playTone(220, 'sawtooth', 0.18, 0.09, 110);
+        } else {
+          this.playTone(440, 'sine', 0.08, 0.07);
+          setTimeout(() => this.playTone(554.37, 'sine', 0.12, 0.07), 70);
+        }
+      }
+
+      playCaught() {
+        this.playTone(190, 'sawtooth', 0.22, 0.11, 82);
+        setTimeout(() => this.playTone(145, 'sawtooth', 0.28, 0.11, 62), 140);
+      }
+
+      playCounterCrit() {
+        this.playTone(523.25, 'triangle', 0.08, 0.09);
+        setTimeout(() => this.playTone(659.25, 'triangle', 0.08, 0.09), 60);
+        setTimeout(() => this.playTone(1046.5, 'triangle', 0.22, 0.1), 120);
+      }
+
+      playBackfire() {
+        this.playTone(310, 'sawtooth', 0.14, 0.08, 175);
+        setTimeout(() => this.playTone(230, 'sawtooth', 0.2, 0.08, 130), 110);
+      }
+
+      playSpooky(trapKey, isOver) {
+        const base = isOver ? 260 : 340;
+        this.playTone(base, 'sine', 0.25, 0.08, base * 0.62);
+        if (trapKey === 'lights' || trapKey === 'printer') {
+          setTimeout(() => this.playTone(720, 'square', 0.06, 0.04, 240), 70);
+        }
+      }
+
+      playCombo() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          setTimeout(() => this.playTone(f, 'triangle', 0.14, 0.08), idx * 65);
+        });
+      }
+
+      playWin() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+          setTimeout(() => this.playTone(f, 'triangle', 0.18, 0.09), idx * 80);
+        });
+      }
+
+      playLose() {
+        [392.0, 349.23, 311.13, 261.63].forEach((f, idx) => {
+          setTimeout(() => this.playTone(f, 'sawtooth', 0.22, 0.08), idx * 120);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // ==================== 2. 雙層漫畫圖層引擎 (內建手繪水彩離線畫布 + 本地匯入自動去背) ====================
+    const SPRITE_SLOTS = [
+      { key: 'bg_day', label: '白天溫暖辦公室背景', defaultFile: '1549fdc7.jpeg', floodFillKey: false, layer: 'Layer 1' },
+      { key: 'bg_haunted', label: '黃昏鬧鬼辦公室背景', defaultFile: 'b02da8e5.jpeg', floodFillKey: false, layer: 'Layer 1' },
+      { key: 'boss_patrol', label: '老細：抱文件巡邏監工', defaultFile: '11665bca.png', floodFillKey: true, layer: 'Layer 2' },
+      { key: 'boss_angry', label: '老細：斷正指責發怒', defaultFile: 'eb3bf2c3.png', floodFillKey: true, layer: 'Layer 2' },
+      { key: 'boss_scared', label: '老細：嚇破膽發抖', defaultFile: 'bdd67dca.png', floodFillKey: true, layer: 'Layer 2' },
+      { key: 'worker_work', label: '主角：瘋狂扮工打字', defaultFile: '10469617.png', floodFillKey: true, layer: 'Layer 3' },
+      { key: 'worker_trap', label: '主角：偷雞改裝遙控器', defaultFile: '6b37cc5e.png', floodFillKey: true, layer: 'Layer 3' }
+    ];
+
+    class ProceduralComicPainter {
+      static strokeInk(c, lw = 2.2) {
+        c.strokeStyle = '#1e1e1e';
+        c.lineWidth = lw;
+        c.lineJoin = 'round';
+        c.lineCap = 'round';
+      }
+
+      static hatchLines(c, x, y, w, h, step = 6, alpha = 0.16, angle = -0.5) {
+        c.save();
+        c.beginPath();
+        c.rect(x, y, w, h);
+        c.clip();
+        c.strokeStyle = `rgba(30, 30, 30, ${alpha})`;
+        c.lineWidth = 1;
+        c.translate(x + w / 2, y + h / 2);
+        c.rotate(angle);
+        const span = Math.hypot(w, h);
+        for (let i = -span; i < span; i += step) {
+          c.beginPath();
+          c.moveTo(i, -span);
+          c.lineTo(i, span);
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      static drawPaperGrain(c, w, h) {
+        c.fillStyle = 'rgba(130, 114, 92, 0.06)';
+        for (let i = 0; i < 450; i++) {
+          c.fillRect((i * 97) % w, (i * 53) % h, 2, 2);
+        }
+      }
+
+      static buildOfficeBackground(isNight) {
+        const W = 1280, H = 720;
+        const off = document.createElement('canvas');
+        off.width = W;
+        off.height = H;
+        const c = off.getContext('2d');
+
+        const wallGrad = c.createLinearGradient(0, 0, 0, H);
+        if (isNight) {
+          wallGrad.addColorStop(0, '#556575');
+          wallGrad.addColorStop(0.55, '#869096');
+          wallGrad.addColorStop(1, '#736b61');
+        } else {
+          wallGrad.addColorStop(0, '#ede7da');
+          wallGrad.addColorStop(0.55, '#f6f0e2');
+          wallGrad.addColorStop(1, '#dfd4bf');
+        }
+        c.fillStyle = wallGrad;
+        c.fillRect(0, 0, W, H);
+        this.drawPaperGrain(c, W, H);
+
+        // 透視天花格柵
+        this.strokeInk(c, 1.5);
+        c.strokeStyle = isNight ? 'rgba(30, 30, 30, 0.45)' : 'rgba(85, 76, 68, 0.35)';
+        for (let i = 0; i <= 6; i++) {
+          c.beginPath();
+          c.moveTo(40 + i * 165, 0);
+          c.lineTo(180 + i * 115, 165);
+          c.stroke();
+        }
+        [45, 105, 150].forEach(y => {
+          c.beginPath();
+          c.moveTo(30, y);
+          c.lineTo(940, y);
+          c.stroke();
+        });
+
+        const drawCeilingLight = (lx, ly, lw, lh) => {
+          c.save();
+          if (isNight) {
+            const glow = c.createRadialGradient(lx + lw / 2, ly + lh, 10, lx + lw / 2, ly + lh + 90, 220);
+            glow.addColorStop(0, 'rgba(155, 224, 175, 0.55)');
+            glow.addColorStop(1, 'rgba(155, 224, 175, 0)');
+            c.fillStyle = glow;
+            c.fillRect(lx - 120, ly, lw + 240, 260);
+          }
+          c.fillStyle = isNight ? '#dff5e5' : '#fffdf7';
+          this.strokeInk(c, 2.2);
+          c.fillRect(lx, ly, lw, lh);
+          c.strokeRect(lx, ly, lw, lh);
+          c.restore();
+        };
+        drawCeilingLight(270, 56, 220, 32);
+        drawCeilingLight(610, 98, 170, 24);
+
+        // 玻璃隔斷會議走廊
+        const glassX = 48, glassY = 128, glassW = 635, glassH = 385;
+        const winGrad = c.createLinearGradient(glassX, glassY, glassX, glassY + glassH);
+        if (isNight) {
+          winGrad.addColorStop(0, '#4c6074');
+          winGrad.addColorStop(1, '#758796');
+        } else {
+          winGrad.addColorStop(0, '#d7e7ea');
+          winGrad.addColorStop(1, '#eef3eb');
+        }
+        c.fillStyle = winGrad;
+        c.fillRect(glassX, glassY, glassW, glassH);
+
+        c.fillStyle = isNight ? '#827769' : '#c7a47d';
+        this.strokeInk(c, 1.8);
+        c.fillRect(90, 355, 195, 120);
+        c.strokeRect(90, 355, 195, 120);
+        c.fillStyle = isNight ? '#96a5b2' : '#d6dce0';
+        c.fillRect(160, 292, 68, 46);
+        c.strokeRect(160, 292, 68, 46);
+        c.fillRect(188, 338, 12, 17);
+
+        c.fillStyle = isNight ? '#7f8c96' : '#bfc6c9';
+        c.fillRect(310, 265, 82, 185);
+        c.strokeRect(310, 265, 82, 185);
+        for (let r = 0; r < 4; r++) {
+          c.strokeRect(316, 273 + r * 43, 70, 37);
+          c.fillStyle = '#4a4540';
+          c.fillRect(344, 288 + r * 43, 14, 5);
+        }
+
+        c.fillStyle = isNight ? '#8f7d69' : '#cfa97e';
+        c.fillRect(465, 365, 220, 125);
+        c.strokeRect(465, 365, 220, 125);
+        c.fillStyle = isNight ? '#7a8a96' : '#cfd7dc';
+        c.fillRect(618, 292, 82, 54);
+        c.strokeRect(618, 292, 82, 54);
+
+        const panes = [48, 238, 448, 668];
+        this.strokeInk(c, 5);
+        c.strokeRect(glassX, glassY, glassW, glassH);
+        panes.forEach(px => {
+          c.beginPath();
+          c.moveTo(px, glassY);
+          c.lineTo(px, glassY + glassH);
+          c.stroke();
+        });
+
+        this.strokeInk(c, 1.3);
+        c.fillStyle = isNight ? 'rgba(130, 144, 156, 0.78)' : 'rgba(232, 228, 218, 0.85)';
+        c.fillRect(52, 132, 628, 86);
+        for (let by = 138; by < 218; by += 9) {
+          c.beginPath();
+          c.moveTo(52, by);
+          c.lineTo(680, by);
+          c.stroke();
+        }
+
+        // 右側實牆與設備
+        c.fillStyle = isNight ? '#c8c3b8' : '#f2ece0';
+        this.strokeInk(c, 2.4);
+        c.fillRect(885, 88, 395, 560);
+        c.strokeRect(885, 88, 395, 560);
+        this.hatchLines(c, 885, 88, 24, 560, 5, 0.14, 0);
+
+        c.fillStyle = isNight ? '#dce3e6' : '#fbfaf5';
+        this.strokeInk(c, 2.4);
+        c.beginPath();
+        c.roundRect(712, 178, 152, 54, 8);
+        c.fill();
+        c.stroke();
+        c.fillStyle = '#383430';
+        c.fillRect(724, 216, 128, 7);
+        if (isNight) {
+          c.save();
+          c.strokeStyle = 'rgba(235, 248, 255, 0.75)';
+          c.lineWidth = 4;
+          for (let m = 0; m < 4; m++) {
+            c.beginPath();
+            c.moveTo(735 + m * 30, 228);
+            c.bezierCurveTo(715 + m * 25, 275, 650 + m * 35, 310, 620 + m * 40, 355);
+            c.stroke();
+          }
+          c.restore();
+        }
+
+        c.fillStyle = '#faf8f2';
+        this.strokeInk(c, 2);
+        c.fillRect(924, 292, 38, 56);
+        c.strokeRect(924, 292, 38, 56);
+        c.strokeRect(936, 308, 14, 22);
+
+        c.fillStyle = '#fbf9f3';
+        c.fillRect(1042, 232, 142, 108);
+        c.strokeRect(1042, 232, 142, 108);
+        c.fillStyle = '#8fa893';
+        c.fillRect(1055, 295, 110, 12);
+        for (let gx = 1054; gx <= 1172; gx += 19) {
+          c.beginPath(); c.moveTo(gx, 254); c.lineTo(gx, 328); c.stroke();
+        }
+        for (let gy = 254; gy <= 328; gy += 18) {
+          c.beginPath(); c.moveTo(1054, gy); c.lineTo(1172, gy); c.stroke();
+        }
+
+        c.fillStyle = isNight ? '#967656' : '#c6996b';
+        this.strokeInk(c, 2.5);
+        c.fillRect(892, 526, 268, 194);
+        c.strokeRect(892, 526, 268, 194);
+        this.hatchLines(c, 892, 548, 268, 172, 8, 0.1, 0);
+
+        c.fillStyle = isNight ? '#cfd5d8' : '#f2efe8';
+        c.beginPath();
+        c.roundRect(928, 412, 190, 114, 8);
+        c.fill();
+        c.stroke();
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.moveTo(1012, 378); c.lineTo(1082, 384); c.lineTo(1074, 422); c.lineTo(1004, 416); c.closePath();
+        c.fill(); c.stroke();
+        c.fillStyle = '#7b9984';
+        c.fillRect(948, 444, 46, 16);
+        c.strokeRect(948, 444, 46, 16);
+        c.fillStyle = '#3b3734';
+        c.fillRect(946, 486, 146, 16);
+
+        // 前景工位
+        c.fillStyle = isNight ? '#3d4145' : '#4f4c49';
+        this.strokeInk(c, 2.5);
+        c.beginPath();
+        c.roundRect(712, 418, 134, 152, 28);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = isNight ? '#9d7c59' : '#cfa172';
+        this.strokeInk(c, 2.8);
+        c.beginPath();
+        c.moveTo(38, 552);
+        c.lineTo(445, 496);
+        c.lineTo(868, 562);
+        c.lineTo(835, 720);
+        c.lineTo(52, 720);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = isNight ? '#826446' : '#b58658';
+        c.beginPath();
+        c.moveTo(38, 552);
+        c.lineTo(445, 496);
+        c.lineTo(868, 562);
+        c.lineTo(868, 586);
+        c.lineTo(445, 518);
+        c.lineTo(38, 578);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        // 虎尾蘭盆栽
+        c.fillStyle = '#b97554';
+        c.beginPath();
+        c.moveTo(106, 492); c.lineTo(164, 492); c.lineTo(156, 548); c.lineTo(114, 548); c.closePath();
+        c.fill(); c.stroke();
+        c.fillStyle = '#6f9668';
+        [[-16, -54], [0, -68], [16, -50]].forEach(([dx, dy]) => {
+          c.beginPath();
+          c.moveTo(135 + dx * 0.4, 492);
+          c.quadraticCurveTo(135 + dx * 1.4, 492 + dy * 0.6, 135 + dx, 492 + dy);
+          c.quadraticCurveTo(135 + dx * 0.2, 492 + dy * 0.5, 135 + dx * 0.4, 492);
+          c.fill(); c.stroke();
+        });
+
+        // 座枱日曆
+        c.fillStyle = '#faf8f2';
+        c.beginPath();
+        c.moveTo(176, 566); c.lineTo(256, 566); c.lineTo(246, 504); c.lineTo(186, 504); c.closePath();
+        c.fill(); c.stroke();
+        for (let r = 0; r < 7; r++) {
+          c.beginPath(); c.arc(191 + r * 9, 503, 2.5, 0, Math.PI * 2); c.stroke();
+        }
+
+        // 葉片馬克杯
+        c.fillStyle = '#f8f5ed';
+        c.fillRect(284, 504, 40, 44);
+        c.strokeRect(284, 504, 40, 44);
+        c.strokeStyle = '#6d9468';
+        c.beginPath(); c.moveTo(304, 540); c.lineTo(304, 514); c.stroke();
+        this.strokeInk(c, 2.2);
+
+        // 銀色手提電腦
+        c.fillStyle = isNight ? '#adb6bd' : '#d5dadf';
+        c.beginPath();
+        c.moveTo(334, 452); c.lineTo(486, 466); c.lineTo(494, 562); c.lineTo(352, 542); c.closePath();
+        c.fill(); c.stroke();
+        c.fillStyle = '#bcc2c7';
+        c.beginPath();
+        c.moveTo(494, 562); c.lineTo(598, 546); c.lineTo(582, 566); c.lineTo(482, 578); c.closePath();
+        c.fill(); c.stroke();
+
+        // 散落文件
+        c.fillStyle = '#faf7f0';
+        c.beginPath();
+        c.moveTo(548, 566); c.lineTo(664, 548); c.lineTo(698, 582); c.lineTo(576, 602); c.closePath();
+        c.fill(); c.stroke();
+
+        return off;
+      }
+
+      static drawHumanHead(c, cx, cy, opts = {}) {
+        const skin = opts.skin || '#f3cfb3';
+        const hair = opts.hair || '#3a2e28';
+        const glasses = Boolean(opts.glasses);
+        const expr = opts.expr || 'normal';
+        const sweat = Boolean(opts.sweat);
+        const dir = (opts.facing || 'left') === 'left' ? -1 : 1;
+
+        c.save();
+        c.translate(cx, cy);
+        this.strokeInk(c, 2.4);
+
+        c.fillStyle = '#e5b999';
+        c.fillRect(-16, 36, 32, 34);
+        c.strokeRect(-16, 36, 32, 34);
+
+        c.fillStyle = expr === 'scared' ? '#e7decb' : skin;
+        c.beginPath();
+        c.moveTo(-36, -18);
+        c.quadraticCurveTo(-38, 28, dir * 4, 48);
+        c.quadraticCurveTo(38, 30, 36, -18);
+        c.quadraticCurveTo(0, -52, -36, -18);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        c.beginPath();
+        c.ellipse(-dir * 35, 6, 7, 13, 0, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = hair;
+        c.beginPath();
+        c.moveTo(-40, -10);
+        c.quadraticCurveTo(-44, -56, 0, -58);
+        c.quadraticCurveTo(45, -56, 40, -8);
+        c.lineTo(32, -22);
+        c.lineTo(18, -14);
+        c.lineTo(4, -26);
+        c.lineTo(-14, -14);
+        c.lineTo(-28, -22);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        const ex1 = dir * 16 - 10;
+        const ex2 = dir * 16 + 14;
+        c.lineWidth = 2.8;
+        if (expr === 'angry') {
+          c.beginPath(); c.moveTo(ex1 - 7, -14); c.lineTo(ex1 + 6, -7); c.stroke();
+          c.beginPath(); c.moveTo(ex2 + 7, -14); c.lineTo(ex2 - 6, -7); c.stroke();
+          c.strokeStyle = '#c95d4c'; c.lineWidth = 2;
+          c.beginPath(); c.moveTo(-dir * 16, -24); c.lineTo(-dir * 12, -19); c.lineTo(-dir * 17, -15); c.stroke();
+          c.strokeStyle = '#1e1e1e';
+        } else if (expr === 'scared') {
+          c.beginPath(); c.moveTo(ex1 - 7, -9); c.lineTo(ex1 + 6, -15); c.stroke();
+          c.beginPath(); c.moveTo(ex2 + 7, -9); c.lineTo(ex2 - 6, -15); c.stroke();
+        } else {
+          c.beginPath(); c.moveTo(ex1 - 6, -12); c.lineTo(ex1 + 6, -11); c.stroke();
+          c.beginPath(); c.moveTo(ex2 - 6, -11); c.lineTo(ex2 + 6, -12); c.stroke();
+        }
+
+        c.fillStyle = '#ffffff';
+        c.lineWidth = 1.8;
+        const eyeR = expr === 'scared' ? 6.5 : 5;
+        [ex1, ex2].forEach(ex => {
+          c.beginPath(); c.arc(ex, -1, eyeR, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = '#1e1e1e';
+          c.beginPath(); c.arc(ex + dir * 1.2, -1, expr === 'scared' ? 2 : 2.8, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#ffffff';
+        });
+
+        if (glasses) {
+          c.strokeStyle = '#3b3530';
+          c.lineWidth = 2;
+          c.strokeRect(ex1 - 9, -8, 18, 14);
+          c.strokeRect(ex2 - 9, -8, 18, 14);
+          c.beginPath(); c.moveTo(ex1 + 9, -2); c.lineTo(ex2 - 9, -2); c.stroke();
+        }
+
+        c.strokeStyle = '#1e1e1e';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(dir * 14, 3);
+        c.lineTo(dir * 17, 13);
+        c.lineTo(dir * 12, 15);
+        c.stroke();
+
+        if (expr === 'angry') {
+          c.fillStyle = '#b84b3d';
+          c.beginPath();
+          c.ellipse(dir * 11, 28, 11, 7, 0, 0, Math.PI * 2);
+          c.fill(); c.stroke();
+          c.fillStyle = '#ffffff';
+          c.fillRect(dir * 11 - 7, 23, 14, 3);
+        } else if (expr === 'scared') {
+          c.fillStyle = '#7a4a42';
+          c.beginPath();
+          c.moveTo(dir * 2, 27);
+          c.quadraticCurveTo(dir * 12, 21, dir * 21, 29);
+          c.quadraticCurveTo(dir * 11, 36, dir * 2, 27);
+          c.fill(); c.stroke();
+        } else if (expr === 'smirk') {
+          c.beginPath();
+          c.arc(dir * 11, 23, 10, 0.15, Math.PI * 0.85);
+          c.stroke();
+        } else {
+          c.beginPath();
+          c.moveTo(dir * 4, 26);
+          c.lineTo(dir * 18, 25);
+          c.stroke();
+        }
+
+        if (sweat) {
+          c.fillStyle = '#d6eef8';
+          c.lineWidth = 1.6;
+          c.beginPath();
+          c.moveTo(-dir * 24, -4);
+          c.quadraticCurveTo(-dir * 29, 6, -dir * 24, 9);
+          c.quadraticCurveTo(-dir * 19, 6, -dir * 24, -4);
+          c.fill(); c.stroke();
+        }
+        c.restore();
+      }
+
+      static buildWorkerSprite(mode) {
+        const W = 420, H = 420;
+        const off = document.createElement('canvas');
+        off.width = W;
+        off.height = H;
+        const c = off.getContext('2d');
+        const isTrap = mode === 'trap';
+
+        this.strokeInk(c, 2.8);
+        c.fillStyle = '#7a9b82';
+        c.beginPath();
+        c.moveTo(118, 385);
+        c.quadraticCurveTo(128, 215, 195, 195);
+        c.lineTo(255, 195);
+        c.quadraticCurveTo(325, 215, 342, 385);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        this.hatchLines(c, 255, 210, 82, 170, 7, 0.14, -0.4);
+
+        c.fillStyle = '#f8f6f0';
+        c.beginPath();
+        c.moveTo(192, 196);
+        c.lineTo(248, 196);
+        c.lineTo(242, 365);
+        c.lineTo(186, 365);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = '#6c8d74';
+        c.beginPath();
+        c.moveTo(192, 192); c.lineTo(168, 236); c.lineTo(194, 248); c.closePath(); c.fill(); c.stroke();
+        c.beginPath();
+        c.moveTo(248, 192); c.lineTo(268, 236); c.lineTo(244, 248); c.closePath(); c.fill(); c.stroke();
+
+        if (!isTrap) {
+          c.fillStyle = '#7a9b82';
+          c.beginPath();
+          c.moveTo(145, 245); c.lineTo(84, 315); c.lineTo(116, 338); c.lineTo(175, 285); c.closePath();
+          c.fill(); c.stroke();
+          c.beginPath();
+          c.moveTo(295, 245); c.lineTo(215, 325); c.lineTo(242, 348); c.lineTo(324, 285); c.closePath();
+          c.fill(); c.stroke();
+
+          c.fillStyle = '#f3cfb3';
+          c.beginPath(); c.ellipse(76, 328, 24, 13, -0.2, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.beginPath(); c.ellipse(204, 338, 25, 13, -0.1, 0, Math.PI * 2); c.fill(); c.stroke();
+
+          this.drawHumanHead(c, 214, 138, { facing: 'left', expr: 'normal', sweat: true });
+        } else {
+          c.fillStyle = '#7a9b82';
+          c.beginPath();
+          c.moveTo(285, 235); c.lineTo(342, 298); c.lineTo(312, 322); c.lineTo(252, 272); c.closePath();
+          c.fill(); c.stroke();
+
+          c.fillStyle = '#4e5459';
+          c.fillRect(326, 272, 46, 26);
+          c.strokeRect(326, 272, 46, 26);
+          c.strokeStyle = '#c95d4c'; c.lineWidth = 2.6;
+          c.beginPath(); c.moveTo(334, 272); c.quadraticCurveTo(322, 246, 352, 254); c.stroke();
+          c.strokeStyle = '#5a89ad';
+          c.beginPath(); c.moveTo(346, 272); c.quadraticCurveTo(364, 244, 376, 266); c.stroke();
+
+          c.fillStyle = '#f3cfb3';
+          this.strokeInk(c, 2.4);
+          c.beginPath(); c.arc(328, 304, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+
+          this.drawHumanHead(c, 224, 138, { facing: 'right', expr: 'smirk', sweat: true });
+        }
+        return off;
+      }
+
+      static buildBossSprite(mode) {
+        const W = 380, H = 560;
+        const off = document.createElement('canvas');
+        off.width = W;
+        off.height = H;
+        const c = off.getContext('2d');
+
+        this.strokeInk(c, 2.8);
+        const shakeX = mode === 'scared' ? -4 : 0;
+
+        c.fillStyle = '#58748c';
+        c.beginPath();
+        c.moveTo(148 + shakeX, 315); c.lineTo(136, 505); c.lineTo(176, 505); c.lineTo(192, 345);
+        c.lineTo(208, 345); c.lineTo(222, 505); c.lineTo(260, 505); c.lineTo(246 - shakeX, 315);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = '#2d2825';
+        c.beginPath(); c.ellipse(148, 514, 26, 11, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.beginPath(); c.ellipse(244, 514, 26, 11, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+
+        c.fillStyle = '#628099';
+        c.beginPath();
+        c.moveTo(126, 155);
+        c.quadraticCurveTo(196, 140, 266, 155);
+        c.lineTo(276, 326);
+        c.lineTo(118, 326);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        this.hatchLines(c, 224, 162, 48, 160, 6, 0.16, -0.35);
+
+        c.fillStyle = '#faf8f2';
+        c.beginPath();
+        c.moveTo(176, 150); c.lineTo(216, 150); c.lineTo(196, 232); c.closePath();
+        c.fill(); c.stroke();
+        c.fillStyle = '#384654';
+        c.beginPath();
+        c.moveTo(192, 160); c.lineTo(200, 160); c.lineTo(204, 235); c.lineTo(196, 248); c.lineTo(188, 235); c.closePath();
+        c.fill(); c.stroke();
+
+        if (mode === 'patrol') {
+          const stackY = 202;
+          const colors = ['#faf7f0', '#e5cfa5', '#faf7f0', '#9fb3c2'];
+          colors.forEach((col, i) => {
+            c.fillStyle = col;
+            c.fillRect(102, stackY + i * 16, 108, 15);
+            c.strokeRect(102, stackY + i * 16, 108, 15);
+          });
+          c.fillStyle = '#f3cfb3';
+          c.beginPath(); c.ellipse(154, 272, 22, 11, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+          this.drawHumanHead(c, 196, 102, { facing: 'left', glasses: true, expr: 'stern' });
+        } else if (mode === 'angry') {
+          c.fillStyle = '#628099';
+          c.beginPath();
+          c.moveTo(145, 178); c.lineTo(192, 225); c.lineTo(218, 212); c.lineTo(178, 166); c.closePath();
+          c.fill(); c.stroke();
+          c.fillStyle = '#f3cfb3';
+          c.beginPath(); c.arc(216, 218, 15, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.beginPath(); c.roundRect(216, 210, 26, 9, 4); c.fill(); c.stroke();
+          this.drawHumanHead(c, 196, 102, { facing: 'right', glasses: true, expr: 'angry' });
+        } else {
+          c.fillStyle = '#e5cfa5';
+          c.fillRect(142, 206, 94, 72);
+          c.strokeRect(142, 206, 94, 72);
+          c.fillStyle = '#f3cfb3';
+          c.beginPath(); c.ellipse(186, 244, 24, 12, -0.2, 0, Math.PI * 2); c.fill(); c.stroke();
+
+          c.strokeStyle = '#1e1e1e';
+          c.lineWidth = 2;
+          [[98, 200], [286, 200], [112, 410], [274, 410]].forEach(([sx, sy]) => {
+            c.beginPath();
+            c.moveTo(sx, sy);
+            c.quadraticCurveTo(sx - 6, sy + 18, sx + 4, sy + 36);
+            c.stroke();
+          });
+          this.drawHumanHead(c, 196, 102, { facing: 'right', glasses: true, expr: 'scared', sweat: true });
+        }
+        return off;
+      }
+    }
+
+    class ComicAssetPipeline {
+      constructor() {
+        this.dbName = 'HauntedOfficeComicDB';
+        this.storeName = 'sprites';
+        this.assets = {};
+        const builtinDrawables = {
+          bg_day: ProceduralComicPainter.buildOfficeBackground(false),
+          bg_haunted: ProceduralComicPainter.buildOfficeBackground(true),
+          boss_patrol: ProceduralComicPainter.buildBossSprite('patrol'),
+          boss_angry: ProceduralComicPainter.buildBossSprite('angry'),
+          boss_scared: ProceduralComicPainter.buildBossSprite('scared'),
+          worker_work: ProceduralComicPainter.buildWorkerSprite('work'),
+          worker_trap: ProceduralComicPainter.buildWorkerSprite('trap')
+        };
+
+        SPRITE_SLOTS.forEach(s => {
+          this.assets[s.key] = {
+            ...s,
+            ready: true,
+            builtinDrawable: builtinDrawables[s.key],
+            drawable: builtinDrawables[s.key],
+            thumbUrl: builtinDrawables[s.key].toDataURL('image/png'),
+            sourceName: '內建手繪水彩立繪',
+            isCustom: false
+          };
+          this.loadAsset(s.key, s.defaultFile, s.floodFillKey, false, null, false, false);
+        });
+
+        this.restoreFromDB();
+      }
+
+      openDB() {
+        return new Promise((resolve, reject) => {
+          try {
+            if (!window.indexedDB) {
+              reject(new Error('No IndexedDB'));
+              return;
+            }
+            const req = indexedDB.open(this.dbName, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(this.storeName)) {
+                db.createObjectStore(this.storeName, { keyPath: 'key' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async saveToDB(key, dataUrl, sourceName) {
+        try {
+          const db = await this.openDB();
+          const tx = db.transaction(this.storeName, 'readwrite');
+          tx.objectStore(this.storeName).put({ key, dataUrl, sourceName });
+        } catch (e) {}
+      }
+
+      async clearDB() {
+        try {
+          const db = await this.openDB();
+          const tx = db.transaction(this.storeName, 'readwrite');
+          tx.objectStore(this.storeName).clear();
+        } catch (e) {}
+      }
+
+      async restoreFromDB() {
+        try {
+          const db = await this.openDB();
+          const tx = db.transaction(this.storeName, 'readonly');
+          const req = tx.objectStore(this.storeName).getAll();
+          req.onsuccess = () => {
+            const rows = req.result || [];
+            rows.forEach(row => {
+              if (this.assets[row.key] && row.dataUrl) {
+                this.loadAsset(row.key, row.dataUrl, false, true, row.sourceName || '已儲存漫畫圖', true, false);
+              }
+            });
+          };
+        } catch (e) {}
+      }
+
+      edgeFloodFillTransparent(img) {
+        try {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) return img;
+
+          const off = document.createElement('canvas');
+          off.width = w;
+          off.height = h;
+          const octx = off.getContext('2d');
+          octx.drawImage(img, 0, 0);
+
+          const imgData = octx.getImageData(0, 0, w, h);
+          const data = imgData.data;
+          const total = w * h;
+          const visited = new Uint8Array(total);
+          const queue = new Int32Array(total);
+          let head = 0;
+          let tail = 0;
+
+          const isOuterWhite = (idx) => {
+            const p = idx * 4;
+            if (data[p + 3] < 20) return true;
+            return data[p] > 232 && data[p + 1] > 232 && data[p + 2] > 232;
+          };
+
+          const enqueue = (idx) => {
+            if (visited[idx]) return;
+            visited[idx] = 1;
+            if (isOuterWhite(idx)) {
+              queue[tail++] = idx;
+            }
+          };
+
+          for (let x = 0; x < w; x++) {
+            enqueue(x);
+            enqueue((h - 1) * w + x);
+          }
+          for (let y = 0; y < h; y++) {
+            enqueue(y * w);
+            enqueue(y * w + (w - 1));
+          }
+
+          while (head < tail) {
+            const idx = queue[head++];
+            const p = idx * 4;
+            data[p + 3] = 0;
+
+            const x = idx % w;
+            const y = (idx - x) / w;
+            if (x > 0) enqueue(idx - 1);
+            if (x < w - 1) enqueue(idx + 1);
+            if (y > 0) enqueue(idx - w);
+            if (y < h - 1) enqueue(idx + w);
+          }
+
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              const p = idx * 4;
+              if (data[p + 3] > 0) {
+                const hasTransparentNeighbor =
+                  data[(idx - 1) * 4 + 3] === 0 ||
+                  data[(idx + 1) * 4 + 3] === 0 ||
+                  data[(idx - w) * 4 + 3] === 0 ||
+                  data[(idx + w) * 4 + 3] === 0;
+                if (hasTransparentNeighbor) {
+                  const lum = (data[p] + data[p + 1] + data[p + 2]) / 3;
+                  if (lum > 212) {
+                    const fade = Math.max(0, Math.min(1, (248 - lum) / 36));
+                    data[p + 3] = Math.round(data[p + 3] * fade);
+                  }
+                }
+              }
+            }
+          }
+
+          octx.putImageData(imgData, 0, 0);
+          return off;
+        } catch (err) {
+          return img;
+        }
+      }
+
+      loadAsset(key, url, useFloodFill, isCustom = false, displayName = null, triedNoCors = false, persist = true) {
+        const slot = this.assets[key];
+        if (!slot) return;
+        const img = new Image();
+        if (!triedNoCors && !url.startsWith('data:')) {
+          img.crossOrigin = 'anonymous';
+        }
+        img.onload = () => {
+          const processed = useFloodFill ? this.edgeFloodFillTransparent(img) : img;
+          slot.drawable = processed;
+          slot.ready = true;
+          slot.isCustom = isCustom;
+          slot.sourceName = displayName || slot.defaultFile;
+
+          try {
+            if (processed instanceof HTMLCanvasElement) {
+              slot.thumbUrl = processed.toDataURL('image/png');
+            } else {
+              const tCanvas = document.createElement('canvas');
+              const scale = Math.min(1, 320 / (img.naturalWidth || 320));
+              tCanvas.width = Math.round((img.naturalWidth || 320) * scale);
+              tCanvas.height = Math.round((img.naturalHeight || 180) * scale);
+              tCanvas.getContext('2d').drawImage(img, 0, 0, tCanvas.width, tCanvas.height);
+              slot.thumbUrl = tCanvas.toDataURL('image/jpeg', 0.85);
+            }
+          } catch (e) {
+            slot.thumbUrl = url;
+          }
+
+          if (isCustom && persist) {
+            try {
+              const saveUrl = processed instanceof HTMLCanvasElement
+                ? processed.toDataURL('image/png')
+                : url;
+              this.saveToDB(key, saveUrl, slot.sourceName);
+            } catch (e) {}
+          }
+
+          renderSpriteSlotsUI();
+          renderStartThumbStrip();
+        };
+        img.onerror = () => {
+          if (!triedNoCors && !url.startsWith('data:')) {
+            this.loadAsset(key, url, useFloodFill, isCustom, displayName, true, persist);
+          } else if (!isCustom) {
+            slot.drawable = slot.builtinDrawable;
+            slot.ready = true;
+            slot.isCustom = false;
+            slot.sourceName = '內建手繪水彩立繪';
+          }
+        };
+        img.src = url;
+      }
+
+      loadFromFile(key, file) {
+        if (!file) return;
+        const slot = this.assets[key];
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          this.loadAsset(key, ev.target.result, slot.floodFillKey, true, file.name, true, true);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      async importBatchFiles(fileList) {
+        const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+        if (!files.length) return 0;
+
+        const items = await Promise.all(files.map(file => new Promise(resolve => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const dataUrl = ev.target.result;
+            const img = new Image();
+            img.onload = () => {
+              const w = img.naturalWidth || 100;
+              const h = img.naturalHeight || 100;
+              const sample = document.createElement('canvas');
+              sample.width = 64;
+              sample.height = 64;
+              const sctx = sample.getContext('2d');
+              sctx.drawImage(img, 0, 0, 64, 64);
+              const px = sctx.getImageData(0, 0, 64, 64).data;
+
+              let rSum = 0, gSum = 0, bSum = 0, count = 0;
+              let greenDom = 0, blueDom = 0;
+              let minX = 64, maxX = 0, sumX = 0;
+
+              for (let y = 0; y < 64; y++) {
+                for (let x = 0; x < 64; x++) {
+                  const i = (y * 64 + x) * 4;
+                  const r = px[i], g = px[i + 1], b = px[i + 2], a = px[i + 3];
+                  const isBgWhite = a < 30 || (r > 236 && g > 236 && b > 236);
+                  if (!isBgWhite) {
+                    rSum += r; gSum += g; bSum += b; count++;
+                    sumX += x;
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (g > r + 8 && g > b + 6) greenDom++;
+                    if (b > r + 8 && b >= g - 2) blueDom++;
+                  }
+                }
+              }
+
+              const avgLum = count > 0 ? (rSum + gSum + bSum) / (3 * count) : 128;
+              const bboxW = maxX >= minX ? (maxX - minX) / 64 : 0.5;
+              const centerX = count > 0 ? (sumX / count) / 64 : 0.5;
+
+              resolve({
+                file,
+                dataUrl,
+                w,
+                h,
+                aspect: w / h,
+                avgLum,
+                greenDom,
+                blueDom,
+                bboxW,
+                centerX,
+                assignedKey: null
+              });
+            };
+            img.onerror = () => resolve(null);
+            img.src = dataUrl;
+          };
+          reader.readAsDataURL(file);
+        })));
+
+        const valid = items.filter(Boolean);
+        const usedKeys = new Set();
+
+        valid.forEach(item => {
+          const lower = item.file.name.toLowerCase();
+          const byName = SPRITE_SLOTS.find(s => lower.includes(s.defaultFile.split('.')[0]));
+          if (byName && !usedKeys.has(byName.key)) {
+            item.assignedKey = byName.key;
+            usedKeys.add(byName.key);
+          }
+        });
+
+        const unassigned = valid.filter(it => !it.assignedKey);
+        const landscapes = unassigned.filter(it => it.aspect >= 1.25).sort((a, b) => b.avgLum - a.avgLum);
+        landscapes.forEach(it => {
+          if (!usedKeys.has('bg_day')) {
+            it.assignedKey = 'bg_day'; usedKeys.add('bg_day');
+          } else if (!usedKeys.has('bg_haunted')) {
+            it.assignedKey = 'bg_haunted'; usedKeys.add('bg_haunted');
+          }
+        });
+
+        const portraits = unassigned.filter(it => it.aspect < 1.25);
+        const workers = portraits.filter(it => it.greenDom >= it.blueDom);
+        const bosses = portraits.filter(it => it.blueDom > it.greenDom);
+
+        workers.sort((a, b) => a.centerX - b.centerX);
+        workers.forEach(it => {
+          if (!usedKeys.has('worker_work')) {
+            it.assignedKey = 'worker_work'; usedKeys.add('worker_work');
+          } else if (!usedKeys.has('worker_trap')) {
+            it.assignedKey = 'worker_trap'; usedKeys.add('worker_trap');
+          }
+        });
+
+        bosses.sort((a, b) => a.bboxW - b.bboxW);
+        bosses.forEach(it => {
+          if (!usedKeys.has('boss_scared')) {
+            it.assignedKey = 'boss_scared'; usedKeys.add('boss_scared');
+          } else if (!usedKeys.has('boss_patrol')) {
+            it.assignedKey = 'boss_patrol'; usedKeys.add('boss_patrol');
+          } else if (!usedKeys.has('boss_angry')) {
+            it.assignedKey = 'boss_angry'; usedKeys.add('boss_angry');
+          }
+        });
+
+        valid.filter(it => !it.assignedKey).forEach(it => {
+          const fallbackSlot = SPRITE_SLOTS.find(s => !usedKeys.has(s.key));
+          if (fallbackSlot) {
+            it.assignedKey = fallbackSlot.key;
+            usedKeys.add(fallbackSlot.key);
+          }
+        });
+
+        let appliedCount = 0;
+        valid.forEach(it => {
+          if (it.assignedKey) {
+            const slot = this.assets[it.assignedKey];
+            this.loadAsset(it.assignedKey, it.dataUrl, slot.floodFillKey, true, it.file.name, true, true);
+            appliedCount++;
+          }
+        });
+
+        return appliedCount;
+      }
+
+      resetDefaults() {
+        this.clearDB();
+        SPRITE_SLOTS.forEach(s => {
+          const slot = this.assets[s.key];
+          slot.drawable = slot.builtinDrawable;
+          slot.thumbUrl = slot.builtinDrawable.toDataURL('image/png');
+          slot.ready = true;
+          slot.isCustom = false;
+          slot.sourceName = '內建手繪水彩立繪';
+        });
+        renderSpriteSlotsUI();
+        renderStartThumbStrip();
+      }
+    }
+
+    const comicAssets = new ComicAssetPipeline();
+
+    // ==================== 3. 遊戲常數與設定 ====================
+    const PHASE1_DURATION = 60;
+    const BASE_WORK_TARGET = 160;
+    const CAUGHT_WORK_PENALTY = 20;
+    const OVERCHARGE_THRESHOLD = 130;
+    const MAX_TRAP_PROGRESS = 200;
+    const EVENT_WARNING_DURATION = 1.5;
+
+    const TRAP_CONFIG = {
+      lights: {
+        name: '閃燈', fullName: '天花板光管', icon: '💡', tapGain: 8, normalBonus: 16, overBonus: 28,
+        anchor: { x: 0.42, y: 0.14 }, sfxWord: '啪滋！', overSfxWord: '陰綠鬼火！',
+        halfLine: '盞光管閃咗半下就停咗，接觸不良啫！',
+        normalLine: '嘩！天花板光管做乜無端端閃陰森綠光？！',
+        overLine: '成間房突然熄晒燈，光管仲閃出鬼影呀！！'
+      },
+      printer: {
+        name: '影印機', fullName: '自動影印機', icon: '🖨️', tapGain: 7, normalBonus: 18, overBonus: 30,
+        anchor: { x: 0.85, y: 0.62 }, sfxWord: '刷刷刷！', overSfxWord: '符咒紙海！',
+        halfLine: '影印機卡咗張白紙啫，順手幫我整好佢！',
+        normalLine: '點解無人撳自己狂印「還我放工時間！」㗎？！',
+        overLine: '部機無插電都噴成百張紅字符咒出嚟！！'
+      },
+      ac: {
+        name: '冷氣', fullName: '分體式冷氣', icon: '❄️', tapGain: 8, normalBonus: 17, overBonus: 28,
+        anchor: { x: 0.86, y: 0.20 }, sfxWord: '呼——！', overSfxWord: '結霜寒流！',
+        halfLine: '冷氣吹緊微風啫，你係咪撳錯掣？',
+        normalLine: '做乜突然 14 度咁凍，吹出陣陣白霧…',
+        overLine: '凍到結霜之餘，玻璃仲印咗對鬼手印呀！！'
+      },
+      speaker: {
+        name: '喇叭', fullName: '藍牙喇叭', icon: '🔊', tapGain: 9, normalBonus: 15, overBonus: 26,
+        anchor: { x: 0.16, y: 0.56 }, sfxWord: '嗚嗚嗚…', overSfxWord: '耳邊嘆氣！',
+        halfLine: '你個藍牙喇叭播緊搞笑鈴聲喎！',
+        normalLine: '邊度傳嚟高跟鞋聲同詭異童謠㗎…？！',
+        overLine: '邊個喺我耳邊吹氣嘆氣啊救命！！'
+      },
+      water: {
+        name: '飲水機', fullName: '茶水間飲水機', icon: '🚰', tapGain: 8, normalBonus: 17, overBonus: 28,
+        anchor: { x: 0.67, y: 0.52 }, sfxWord: '咕嚕咕嚕！', overSfxWord: '血泉怪手！',
+        halfLine: '滴咗兩滴紅水出嚟，你倒咗西瓜汁落去？',
+        normalLine: '喂！飲水機啲水點解變晒血紅色㗎？！',
+        overLine: '個水桶係咁冒泡仲有隻怪手伸出嚟？！'
+      },
+      ghost: {
+        name: '衣架假髮', fullName: '衣架長髮假髮', icon: '🧥', tapGain: 7, normalBonus: 19, overBonus: 32,
+        anchor: { x: 0.52, y: 0.44 }, sfxWord: '嗖——！', overSfxWord: '貞子空降！',
+        halfLine: '個假髮跌咗落地下，你想嚇邊個呀？',
+        normalLine: '玻璃房邊嗰個白色長髮人影係邊個嚟㗎？！',
+        overLine: '有長髮女鬼直接喺走廊飄過啊！！咪過嚟！！'
+      }
+    };
+    const TRAP_KEYS = Object.keys(TRAP_CONFIG);
+
+    // Phase 1：5 大職場突發事件 (附 1.5s 斜角警告倒數)
+    const P1_EVENTS = {
+      WIFE_CALL: {
+        tag: '📱 老婆大人查崗',
+        warnText: '鈴鈴鈴！老細手機狂震，來電顯示：太座大人…',
+        bossSprite: 'boss_scared',
+        activeText: '老細背身講電話流大汗——黃金偷雞期狂點機關！',
+        speech: '老婆查崗！黃金偷雞期！',
+        duration: 5.5,
+        isDanger: false
+      },
+      FAKE_OUT: {
+        tag: '⚡ 古惑仔回馬槍',
+        warnText: '老細嘴角陰險一勾，腳步聲突然喺玻璃門邊停低…',
+        bossSprite: 'boss_angry',
+        activeText: '回馬槍紅光掃射！即刻按住「瘋狂扮工」！',
+        speech: '哼！當我傻嘅咩？！',
+        duration: 2.5,
+        isDanger: true
+      },
+      HOVER_DESK: {
+        tag: '☕ 貼身死亡凝視',
+        warnText: '身後傳來皮鞋聲同濃烈咖啡味，老細行緊埋你張枱…',
+        bossSprite: 'boss_angry',
+        activeText: '老細企正你身後！點機關即斷正，扮工【工作×2】！',
+        speech: '我企喺度睇住你做～',
+        duration: 4.5,
+        isDanger: true
+      },
+      STOMACHACHE: {
+        tag: '🚻 凍奶茶肚痛衝廁所',
+        warnText: '咕嚕嚕——老細面色一變，雙手死按住個肚…',
+        bossSprite: 'boss_scared',
+        activeText: '老細飆出走廊！安全兼享【機關安裝 ×1.3】！',
+        speech: '唔對路！頂住先！！',
+        duration: 5.0,
+        isDanger: false
+      },
+      EGG_TART: {
+        tag: '🍕 派蛋撻塞急件',
+        warnText: '老細笑眯眯捧住盒蛋撻，另一隻手拎住疊紅字急件…',
+        bossSprite: 'boss_patrol',
+        activeText: '工作需求 +15！老細去茶水間沖咖啡 4 秒空檔！',
+        speech: '食蛋撻順便改埋份 PPT！',
+        duration: 4.0,
+        isDanger: false
+      }
+    };
+    const P1_EVENT_KEYS = Object.keys(P1_EVENTS);
+
+    // Phase 2：6 大老細強裝鎮定・見招拆招
+    const BOSS_STANCES = [
+      {
+        id: 'pen',
+        title: '🖊️ 筆尖刺掌・強裝鎮定',
+        speech: '冷靜…係錯覺！嘶……唔痛唔驚……',
+        bossSprite: 'boss_angry',
+        counter: 'lights',
+        backfire: 'water',
+        counterLine: '點解一停電我隻手仲吉到流汗？！光管閃綠光呀！！',
+        backfireLine: '飲水機變紅？我吉醒咗個人，精神過頭添，繼續 OT！'
+      },
+      {
+        id: 'avert',
+        title: '👀 目不斜視・扮睇唔到',
+        speech: '我睇唔到、我乜都睇唔到，專心望天花板……',
+        bossSprite: 'boss_patrol',
+        counter: 'speaker',
+        backfire: 'printer',
+        counterLine: '唔望都無用！耳邊啲女鬼嘆氣聲直接鑽入腦啊！！救命！！',
+        backfireLine: '我根本無望部影印機！你印幾多紙我都當睇唔到！'
+      },
+      {
+        id: 'tea',
+        title: '🍵 狂飲滾茶・以陽抗陰',
+        speech: '飲啖熱茶壓下驚先，陽氣足就乜鬼都唔怕！',
+        bossSprite: 'boss_patrol',
+        counter: 'ac',
+        backfire: 'lights',
+        counterLine: '嘩！點解杯滾茶一秒結咗冰？！玻璃仲有鬼手印呀！！',
+        backfireLine: '盞燈閃兩下啫，我飲完杯滾茶陽氣十足，唔怕！'
+      },
+      {
+        id: 'kpi',
+        title: '📋 低頭狂簽・KPI 護體',
+        speech: '只要我簽得夠快，啲奇怪嘢就追唔上我！',
+        bossSprite: 'boss_angry',
+        counter: 'printer',
+        backfire: 'speaker',
+        counterLine: '做乜我手頭份 KPI 全部自動變晒紅字「還我放工時間！」？！',
+        backfireLine: '藍牙喇叭雜音啫，我專心簽緊報表完全聽唔到，繼續做！'
+      },
+      {
+        id: 'redpacket',
+        title: '🧧 暗捏利是・平安護體',
+        speech: '阿媽求返嚟嘅平安符，百無禁忌、百無禁忌……',
+        bossSprite: 'boss_scared',
+        counter: 'ghost',
+        backfire: 'ac',
+        counterLine: '嘩！！個長髮女鬼直接穿過開工利是飄過嚟呀！！救命！！',
+        backfireLine: '我有平安符護體，開大冷氣當涼冷氣啫，點嚇到我？'
+      },
+      {
+        id: 'science',
+        title: '👓 推鏡冷笑・科學解釋',
+        speech: '從物理學角度嚟講，純粹係線路老化同氣壓問題！',
+        bossSprite: 'boss_patrol',
+        counter: 'water',
+        backfire: 'ghost',
+        counterLine: '飲水機水桶伸隻怪手出嚟？！呢啲已經超出牛頓物理學喇！！',
+        backfireLine: '衣架掛件白恤衫加假髮啫，純粹光影錯覺，唔好自己嚇自己！'
+      }
+    ];
+
+    // 6 大結局
+    const ENDINGS = [
+      {
+        id: 1, rank: 'SSR 大勝', badgeClass: 'bg-[#f3d299] text-[#1e1e1e]',
+        title: '【SSR 絕塵而去・老細快過高鐵】', speech: '呢度好邪！今日早收！！',
+        text: '「老細平時行路都喘氣，今日一聽到怪聲，個背影快到連高鐵都追唔切！門都未閂就飛甩皮鞋衝落樓，聽日順便申請 WFH！」'
+      },
+      {
+        id: 2, rank: 'S 大勝', badgeClass: 'bg-[#a4c2aa] text-[#1e1e1e]',
+        title: '【S 患難見真情・攬住你一齊走】', speech: '阿仔千祈唔好撇低我呀！！',
+        text: '「平時開會鬧到你狗血淋頭，撞鬼嗰刻即刻當你係親生骨肉！老細死捉住你手臂衝出大廈，仲話：『今晚搭的士我請，千祈唔好行開呀！』」'
+      },
+      {
+        id: 3, rank: 'A 險勝', badgeClass: 'bg-[#94b2cc] text-[#1e1e1e]',
+        title: '【A 半信半疑・寧可信其有】', speech: '今日風水唔好，你早啲走啦！',
+        text: '「老細雖然口硬話『邊有咁多鬼』，但雙腳已經誠實咁打緊震。揸實封開工利是冷汗直流，終於鬆口放你一條生路——快啲閃人！」'
+      },
+      {
+        id: 4, rank: 'C 抵死慘敗', badgeClass: 'bg-[#e8b896] text-[#1e1e1e]',
+        title: '【C 口講「無嘢嘅～」自己九秒九走先】', speech: '無嘢嘅～你頂住先！我走先喇！',
+        text: '「老細面青口唇白，仲要強裝鎮定豎起隻打震嘅拇指：『無嘢嘅～心理作用嚟啫，份 Report 靠你今晚搞掂，我屋企隻貓等我餵，走先喇！』一秒消失。」'
+      },
+      {
+        id: 5, rank: 'D 慘敗', badgeClass: 'bg-[#c95d4c] text-[#faf7f0]',
+        title: '【D 鐵血無情・鬼都怕咗佢】', speech: '壞燈咪開手機電筒照住做囉！',
+        text: '「呢個老細嘅怨氣比隻鬼仲重！推一推眼鏡搬出 URGENT File 塔冷笑：『連鬼都咁勤力開工，你仲好意思諗收工？今晚唔做完唔准走！』」'
+      },
+      {
+        id: 6, rank: 'F 終極慘敗', badgeClass: 'bg-[#5e81a1] text-[#faf7f0]',
+        title: '【F 捉到正・加倍地獄 OT】', speech: '抓到正！今晚通宵！',
+        text: '「機關穿崩捉到正！老細指住你青筋暴現：『抓到正！原來係你喺度裝神弄鬼？隔離組份年報都交埋俾你！今晚通宵加倍地獄 OT！』」'
+      }
+    ];
+
+    const unlockedEndings = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem('haunted_office_endings_v7') || '[]');
+      if (Array.isArray(saved)) saved.forEach(id => unlockedEndings.add(id));
+    } catch (e) {}
+    function unlockEnding(id) {
+      unlockedEndings.add(id);
+      try { localStorage.setItem('haunted_office_endings_v7', JSON.stringify([...unlockedEndings])); } catch (e) {}
+    }
+
+    // ==================== 4. 遊戲核心狀態 ====================
+    const state = {
+      screen: 'START',
+      elapsedP1: 0,
+      workProgress: 0,
+      workTarget: BASE_WORK_TARGET,
+      reachedTargetChime: false,
+      strikes: 0,
+      holdingWork: false,
+      tamperTimer: 0,
+      activeTrapKey: null,
+      stunTimer: 0,
+
+      bossState: 'PATROL',
+      bossTimer: 3.0,
+      bossX: 0.25,
+      bossDir: 1,
+      bossWalkPhase: 0,
+      bossSpeech: '',
+      bossSpeechTimer: 0,
+      safeComplimentGiven: false,
+
+      eventCooldown: 7.0,
+      pendingEvent: null,
+      eventWarningTimer: 0,
+      activeEvent: null,
+      eventTimer: 0,
+      eventQueue: [],
+
+      bossScaredLevel: 0,
+      bossFlinchTimer: 0,
+      backfireCount: 0,
+      currentStanceIdx: 0,
+      stanceOrder: [],
+
+      traps: {
+        lights: { progress: 0, used: false },
+        printer: { progress: 0, used: false },
+        ac: { progress: 0, used: false },
+        speaker: { progress: 0, used: false },
+        water: { progress: 0, used: false },
+        ghost: { progress: 0, used: false }
+      },
+
+      escapeRate: 10,
+      workBonusRate: 0,
+      trapBonusRate: 0,
+      comboBonusRate: 0,
+      readyTriggered: 0,
+      overTriggered: 0,
+      normalComboDone: false,
+      superComboDone: false,
+
+      fx: {
+        time: 0,
+        shake: 0,
+        lightFlicker: 0,
+        lightOver: false,
+        printerPapers: [],
+        acMist: 0,
+        acSnow: [],
+        acHandprint: 0,
+        speakerWaves: 0,
+        waterBlood: 0,
+        waterHand: 0,
+        wigGhost: 0,
+        wigCeiling: 0,
+        urgentFileFlash: 0,
+        comicTexts: [],
+        particles: []
+      }
+    };
+
+    // ==================== 5. DOM 引用 ====================
+    const phaseSubBanner = document.getElementById('phase-sub-banner');
+    const hudP1Content = document.getElementById('hud-p1-content');
+    const hudP2Content = document.getElementById('hud-p2-content');
+    const hudWorkLabel = document.getElementById('hud-work-label');
+    const hudWorkBar = document.getElementById('hud-work-bar');
+    const hudStrikesMini = document.getElementById('hud-strikes-mini');
+    const hudClock = document.getElementById('hud-clock');
+    const hudEscapeLabel = document.getElementById('hud-escape-label');
+    const hudEscapeBar = document.getElementById('hud-escape-bar');
+    const hudP2WorkTag = document.getElementById('hud-p2-work-tag');
+
+    const mainComicFrame = document.getElementById('main-comic-frame');
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const bossInsetPanel = document.getElementById('boss-inset-panel');
+    const bossInsetCanvas = document.getElementById('boss-inset-canvas');
+    const biCtx = bossInsetCanvas.getContext('2d');
+
+    const controlsP1 = document.getElementById('controls-p1');
+    const controlsP2 = document.getElementById('controls-p2');
+    const btnWork = document.getElementById('btn-work');
+    const btnWorkTitle = document.getElementById('btn-work-title');
+    const btnWorkSub = document.getElementById('btn-work-sub');
+    const btnEscape = document.getElementById('btn-escape');
+    const p2RateMini = document.getElementById('p2-rate-mini');
+
+    const stageToast = document.getElementById('stage-toast');
+    const stageToastText = document.getElementById('stage-toast-text');
+    const comboBanner = document.getElementById('combo-banner');
+    const comboBannerText = document.getElementById('combo-banner-text');
+
+    const p2CutinModal = document.getElementById('p2-cutin-modal');
+    const p2CutinCanvas = document.getElementById('p2-cutin-canvas');
+    const p2CutinCtx = p2CutinCanvas.getContext('2d');
+
+    const modalStart = document.getElementById('modal-start');
+    const modalRolling = document.getElementById('modal-rolling');
+    const modalEnding = document.getElementById('modal-ending');
+    const modalGallery = document.getElementById('modal-gallery');
+    const modalSprites = document.getElementById('modal-sprites');
+
+    const endingCanvas = document.getElementById('ending-canvas');
+    const eCtx = endingCanvas.getContext('2d');
+
+    let toastTimer = null;
+    function showToast(msg, ms = 2200) {
+      stageToastText.textContent = msg;
+      stageToast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => stageToast.classList.add('hidden'), ms);
+    }
+
+    let p2CutinTimer = null;
+    function hideP2Cutin() {
+      p2CutinModal.classList.add('hidden');
+      clearTimeout(p2CutinTimer);
+    }
+    p2CutinModal.addEventListener('click', hideP2Cutin);
+
+    // ==================== 6. 畫布自適應 ====================
+    let CW = 800;
+    let CH = 400;
+    function resizeCanvas() {
+      const rect = mainComicFrame.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      CW = rect.width;
+      CH = rect.height;
+      canvas.width = Math.floor(CW * dpr);
+      canvas.height = Math.floor(CH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnComicText(text, x, y, color = '#c95d4c', size = 20, rot = -0.08) {
+      state.fx.comicTexts.push({ text, x, y, vy: -26, color, size, rot, life: 1.1, maxLife: 1.1 });
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ==================== 7. 漫畫框與圖片合成輔助工具 ====================
+    const INK = '#1e1e1e';
+
+    function inkRect(c, x, y, w, h, fill, lw = 2) {
+      c.fillStyle = fill;
+      c.fillRect(x, y, w, h);
+      c.strokeStyle = INK;
+      c.lineWidth = lw;
+      c.strokeRect(x, y, w, h);
+    }
+
+    function wrapCanvasText(c, text, x, y, maxW, lineH) {
+      let line = '';
+      let curY = y;
+      for (let i = 0; i < text.length; i++) {
+        const test = line + text[i];
+        if (c.measureText(test).width > maxW && line.length > 0) {
+          c.fillText(line, x, curY);
+          line = text[i];
+          curY += lineH;
+        } else {
+          line = test;
+        }
+      }
+      if (line) c.fillText(line, x, curY);
+    }
+
+    function drawSlantedFrame(c, x, y, w, h, skew = 8, bg = '#f8f5ee', lw = 2.6, drawContentFn) {
+      c.save();
+      c.fillStyle = 'rgba(30, 30, 30, 0.24)';
+      c.beginPath();
+      c.moveTo(x + skew + 4, y + 4);
+      c.lineTo(x + w + 4, y - skew * 0.35 + 4);
+      c.lineTo(x + w - skew + 4, y + h + 4);
+      c.lineTo(x + 4, y + h + skew * 0.35 + 4);
+      c.closePath();
+      c.fill();
+
+      c.beginPath();
+      c.moveTo(x + skew, y);
+      c.lineTo(x + w, y - skew * 0.35);
+      c.lineTo(x + w - skew, y + h);
+      c.lineTo(x, y + h + skew * 0.35);
+      c.closePath();
+      c.fillStyle = bg;
+      c.fill();
+
+      if (drawContentFn) {
+        c.save();
+        c.clip();
+        drawContentFn(c, x, y, w, h);
+        c.restore();
+      }
+
+      c.strokeStyle = INK;
+      c.lineWidth = lw;
+      c.stroke();
+      c.restore();
+    }
+
+    function drawComicSprite(c, assetKey, dx, dy, dw, dh, flipX = false, cropTopRatio = 1.0) {
+      const slot = comicAssets.assets[assetKey];
+      if (slot && slot.ready && slot.drawable) {
+        const src = slot.drawable;
+        const sw = src.width || src.naturalWidth || 100;
+        const sh = (src.height || src.naturalHeight || 100) * cropTopRatio;
+        const aspect = sw / sh;
+
+        let drawW = dw;
+        let drawH = dw / aspect;
+        if (drawH > dh) {
+          drawH = dh;
+          drawW = dh * aspect;
+        }
+        const offsetX = dx + (dw - drawW) * 0.5;
+        const offsetY = dy + (dh - drawH);
+
+        c.save();
+        if (flipX) {
+          c.translate(offsetX + drawW, offsetY);
+          c.scale(-1, 1);
+          c.drawImage(src, 0, 0, sw, sh, 0, 0, drawW, drawH);
+        } else {
+          c.drawImage(src, 0, 0, sw, sh, offsetX, offsetY, drawW, drawH);
+        }
+        c.restore();
+        return true;
+      }
+      return false;
+    }
+
+    function drawDeskEdgeBlend(c, W, H, isNight) {
+      const bgSlot = comicAssets.assets[isNight ? 'bg_haunted' : 'bg_day'];
+      if (bgSlot && bgSlot.ready && bgSlot.drawable) {
+        const src = bgSlot.drawable;
+        const sw = src.width || src.naturalWidth;
+        const sh = src.height || src.naturalHeight;
+        c.save();
+        c.beginPath();
+        c.moveTo(W * 0.34, H * 0.86);
+        c.lineTo(W * 0.68, H * 0.78);
+        c.lineTo(W * 0.66, H);
+        c.lineTo(W * 0.32, H);
+        c.closePath();
+        c.clip();
+        c.drawImage(src, 0, 0, sw, sh, 0, 0, W, H);
+        c.restore();
+      }
+    }
+
+    // ==================== 8. 主斜角漫畫框四層合成渲染 ====================
+    function drawMainStage() {
+      ctx.save();
+      if (state.fx.shake > 0) {
+        const mag = state.fx.shake * 10;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+      }
+
+      const isP2 = state.screen === 'PHASE2' || state.screen === 'ROLLING' || state.screen === 'END';
+      ctx.clearRect(0, 0, CW, CH);
+
+      // LAYER 1: 背景圖層
+      const bgKey = isP2 ? 'bg_haunted' : 'bg_day';
+      const bgAsset = comicAssets.assets[bgKey];
+      if (bgAsset && bgAsset.ready && bgAsset.drawable) {
+        ctx.drawImage(bgAsset.drawable, 0, 0, CW, CH);
+      } else {
+        ctx.fillStyle = isP2 ? '#6e7e8f' : '#ebe4d5';
+        ctx.fillRect(0, 0, CW, CH);
+      }
+
+      // LAYER 2: 動態移動老細全身立繪
+      const isOffscreen = state.bossState === 'EVENT' && (state.activeEvent === 'STOMACHACHE' || state.activeEvent === 'EGG_TART');
+      const isHovering = state.bossState === 'EVENT' && state.activeEvent === 'HOVER_DESK';
+
+      if (!isOffscreen) {
+        let bossKey = 'boss_patrol';
+        if (isP2) {
+          bossKey = 'boss_scared';
+        } else if (
+          state.stunTimer > 0 ||
+          state.strikes >= 3 ||
+          state.bossState === 'CHECKING' ||
+          (state.bossState === 'EVENT' && (state.activeEvent === 'FAKE_OUT' || state.activeEvent === 'HOVER_DESK'))
+        ) {
+          bossKey = 'boss_angry';
+        } else if (state.bossState === 'EVENT' && state.activeEvent === 'WIFE_CALL') {
+          bossKey = 'boss_scared';
+        }
+
+        const walkBob = (state.screen === 'PHASE1' && state.bossState === 'PATROL')
+          ? Math.abs(Math.sin(state.bossWalkPhase)) * 5
+          : 0;
+        const shiverMag = isP2
+          ? (1.2 + (state.escapeRate / 100) * 4.5 + (state.bossFlinchTimer > 0 ? 5.5 : 0))
+          : 0;
+        const shiverX = isP2 ? Math.sin(state.fx.time * 44) * shiverMag : 0;
+        const flinchJumpY = (isP2 && state.bossFlinchTimer > 0) ? Math.sin(state.bossFlinchTimer * 24) * 8 : 0;
+
+        const bx = (isHovering ? CW * 0.36 : CW * state.bossX) + shiverX;
+        const by = (isHovering ? CH * 0.21 : CH * 0.20) - walkBob - flinchJumpY;
+        const bw = CW * 0.23;
+        const bh = CH * 0.62;
+
+        let flipBoss = false;
+        if (bossKey === 'boss_patrol') {
+          flipBoss = state.bossDir > 0 || state.bossState === 'WARNING';
+        } else if (bossKey === 'boss_scared' && state.activeEvent === 'WIFE_CALL') {
+          flipBoss = true;
+        }
+
+        const showSightCone = state.screen === 'PHASE1' && (
+          state.bossState === 'CHECKING' ||
+          (state.bossState === 'EVENT' && state.activeEvent === 'FAKE_OUT')
+        );
+        if (showSightCone) {
+          const eyeX = bx + bw * 0.56;
+          const eyeY = by + bh * 0.14;
+          const coneGrad = ctx.createLinearGradient(eyeX, eyeY, CW * 0.56, CH * 0.88);
+          coneGrad.addColorStop(0, 'rgba(201, 93, 76, 0.54)');
+          coneGrad.addColorStop(1, 'rgba(201, 93, 76, 0.04)');
+          ctx.fillStyle = coneGrad;
+          ctx.beginPath();
+          ctx.moveTo(eyeX, eyeY);
+          ctx.lineTo(CW * 0.38, CH * 0.94);
+          ctx.lineTo(CW * 0.76, CH * 0.94);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        drawComicSprite(ctx, bossKey, bx, by, bw, bh, flipBoss, 1.0);
+
+        if (state.screen === 'PHASE1' && state.bossState === 'WARNING') {
+          ctx.font = '900 30px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#c95d4c';
+          ctx.fillText('❗', bx + bw * 0.5, by - 4);
+        }
+        if (state.bossSpeechTimer > 0 && state.bossSpeech) {
+          ctx.font = 'bold 11px "PingFang HK", sans-serif';
+          const tw = ctx.measureText(state.bossSpeech).width;
+          const bubbleW = tw + 16;
+          const bubbleX = Math.max(10, Math.min(CW - bubbleW - 10, bx + bw * 0.5 - bubbleW * 0.5));
+          const bubbleY = Math.max(8, by - 14);
+          inkRect(ctx, bubbleX, bubbleY, bubbleW, 22, '#faf7f0', 2);
+          ctx.fillStyle = INK;
+          ctx.textAlign = 'center';
+          ctx.fillText(state.bossSpeech, bubbleX + bubbleW * 0.5, bubbleY + 15);
+        }
+      }
+
+      // LAYER 3: 辦公桌前動態主角立繪
+      const isSneaking = state.tamperTimer > 0 && state.stunTimer <= 0;
+      const workerKey = isSneaking ? 'worker_trap' : 'worker_work';
+      const typeBounce = state.holdingWork ? Math.sin(state.fx.time * 34) * 2.8 : 0;
+      const panicShake = state.stunTimer > 0 ? Math.sin(state.fx.time * 48) * 4 : 0;
+
+      const wx = CW * 0.40 + panicShake;
+      const wy = CH * 0.35 + typeBounce;
+      const ww = CW * 0.28;
+      const wh = CH * 0.58;
+
+      drawComicSprite(ctx, workerKey, wx, wy, ww, wh, false, 1.0);
+      drawDeskEdgeBlend(ctx, CW, CH, isP2);
+
+      if (state.holdingWork && state.stunTimer <= 0 && Math.random() < 0.28) {
+        const keys = ['⌨️', '📊', '📈', '敲!', '啪!'];
+        state.fx.particles.push({
+          x: CW * 0.45 + (Math.random() - 0.5) * 38,
+          y: CH * 0.64,
+          vx: (Math.random() - 0.5) * 28,
+          vy: -42,
+          color: '#5a89ad',
+          text: keys[Math.floor(Math.random() * keys.length)],
+          life: 0.5
+        });
+      }
+
+      if (state.fx.urgentFileFlash > 0) {
+        inkRect(ctx, CW * 0.44, CH * 0.77, 74, 24, '#c95d4c', 2);
+        ctx.fillStyle = '#faf7f0';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('急件 +15!', CW * 0.44 + 37, CH * 0.77 + 16);
+      }
+
+      // LAYER 4: 鬧鬼機關特效與漫畫狀聲詞
+      const flickerOn = state.fx.lightFlicker > 0 && Math.floor(state.fx.time * 22) % 2 === 0;
+      if (state.fx.lightFlicker > 0) {
+        ctx.fillStyle = flickerOn ? 'rgba(134, 196, 146, 0.34)' : 'rgba(32, 29, 27, 0.52)';
+        ctx.fillRect(0, 0, CW, CH);
+      }
+      if (state.fx.acMist > 0) {
+        const mistGrad = ctx.createLinearGradient(0, CH * 0.20, 0, CH);
+        mistGrad.addColorStop(0, 'rgba(195, 226, 238, 0.56)');
+        mistGrad.addColorStop(1, 'rgba(220, 238, 245, 0.14)');
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(0, 0, CW, CH);
+      }
+      state.fx.acSnow.forEach(s => {
+        ctx.fillStyle = '#faf7f0';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      });
+      if (state.fx.acHandprint > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.88, state.fx.acHandprint * 0.35);
+        ctx.font = '34px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🖐️', CW * 0.26, CH * 0.36);
+        ctx.fillText('🖐️', CW * 0.44, CH * 0.42);
+        ctx.restore();
+      }
+      if (state.fx.speakerWaves > 0) {
+        const waveR = ((state.fx.time * 105) % 95) + 14;
+        ctx.strokeStyle = '#5a89ad'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(CW * 0.16, CH * 0.56, waveR, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (state.fx.waterHand > 0) {
+        ctx.font = '30px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🖐️', CW * 0.66, CH * 0.44 + Math.sin(state.fx.time * 13) * 6);
+      }
+      state.fx.printerPapers.forEach(p => {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        inkRect(ctx, -20, -10, 40, 20, '#faf7f0', 1.6);
+        ctx.fillStyle = '#c95d4c'; ctx.font = 'bold 8.5px serif'; ctx.textAlign = 'center';
+        ctx.fillText('還我放工!', 0, 3);
+        ctx.restore();
+      });
+      if (state.fx.wigCeiling > 0) {
+        const gx = CW * (0.95 - (3.5 - state.fx.wigCeiling) / 2.8);
+        const gy = CH * 0.26 + Math.sin(state.fx.time * 11) * 14;
+        ctx.font = '44px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('👻', gx, gy);
+      }
+
+      state.fx.particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5));
+        ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.lineWidth = 3; ctx.strokeStyle = '#faf7f0'; ctx.strokeText(p.text, p.x, p.y);
+        ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
+      });
+      state.fx.comicTexts.forEach(t => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, t.life / t.maxLife * 1.4));
+        ctx.translate(t.x, t.y); ctx.rotate(t.rot);
+        ctx.font = `900 ${t.size}px "PingFang HK", serif`; ctx.textAlign = 'center';
+        ctx.lineWidth = 4.5; ctx.strokeStyle = '#faf7f0'; ctx.strokeText(t.text, 0, 0);
+        ctx.fillStyle = t.color; ctx.fillText(t.text, 0, 0);
+        ctx.restore();
+      });
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    // ==================== 9. 右上角重疊斜角老細頭肩特寫漫畫框 ====================
+    function drawBossInsetPanel() {
+      const W = 320, H = 220;
+      biCtx.clearRect(0, 0, W, H);
+
+      let bg = '#f9f6ef';
+      let portraitSprite = 'boss_patrol';
+      let speechText = '盯緊啲…';
+      let tagBadge = null;
+      let tagColor = '#6d9468';
+      let countdownPct = null;
+
+      if (state.screen === 'PHASE1') {
+        if (state.stunTimer > 0) {
+          bg = '#fae2dc';
+          portraitSprite = 'boss_angry';
+          speechText = '抓到正！今晚通宵！';
+          tagBadge = '💢 斷正！';
+          tagColor = '#c95d4c';
+        } else if (state.bossState === 'EVENT_WARNING' && state.pendingEvent) {
+          const ev = P1_EVENTS[state.pendingEvent];
+          bg = ev.isDanger ? '#fae3dc' : '#f7f0de';
+          portraitSprite = ev.bossSprite;
+          speechText = ev.warnText;
+          tagBadge = '⚠️ 1.5秒預警';
+          tagColor = ev.isDanger ? '#c95d4c' : '#6d9468';
+          countdownPct = Math.max(0, state.eventWarningTimer / EVENT_WARNING_DURATION);
+        } else if (state.bossState === 'EVENT' && state.activeEvent) {
+          const ev = P1_EVENTS[state.activeEvent];
+          bg = ev.isDanger ? '#fae3dc' : '#eef5ec';
+          portraitSprite = ev.bossSprite;
+          speechText = ev.speech;
+          tagBadge = ev.tag;
+          tagColor = ev.isDanger ? '#c95d4c' : '#6d9468';
+        } else if (state.bossState === 'WARNING') {
+          bg = '#fcf0dc';
+          portraitSprite = 'boss_patrol';
+          speechText = '嗯？... 咩聲？！';
+        } else if (state.bossState === 'CHECKING') {
+          bg = '#fae2dc';
+          portraitSprite = 'boss_angry';
+          speechText = '有無人偷懶呀？！';
+        } else {
+          portraitSprite = 'boss_patrol';
+          speechText = '盯緊啲…';
+        }
+      } else if (state.screen === 'PHASE2' || state.screen === 'ROLLING' || state.screen === 'END') {
+        const st = getCurrentStance();
+        bg = '#e6edf4';
+        portraitSprite = state.escapeRate >= 75 ? 'boss_scared' : st.bossSprite;
+        speechText = st.speech;
+        tagBadge = st.title.split('・')[0];
+        tagColor = '#5a89ad';
+      }
+
+      biCtx.fillStyle = bg;
+      biCtx.fillRect(0, 0, W, H);
+
+      drawComicSprite(biCtx, portraitSprite, W * 0.42, 10, W * 0.56, H * 1.02, false, 0.44);
+
+      let textStartY = 44;
+      if (tagBadge) {
+        inkRect(biCtx, 12, 14, 154, 24, tagColor, 1.8);
+        biCtx.fillStyle = '#faf7f0';
+        biCtx.font = 'bold 11px sans-serif';
+        biCtx.textAlign = 'center';
+        biCtx.fillText(tagBadge, 89, 30);
+        textStartY = 58;
+      }
+
+      biCtx.fillStyle = INK;
+      biCtx.font = speechText.length <= 8 ? '900 22px "PingFang HK", serif' : '900 14px "PingFang HK", sans-serif';
+      biCtx.textAlign = 'left';
+      wrapCanvasText(biCtx, speechText, 16, textStartY, 144, speechText.length <= 8 ? 26 : 19);
+
+      if (countdownPct !== null) {
+        biCtx.fillStyle = '#ddd4c4';
+        biCtx.fillRect(14, H - 24, 148, 10);
+        biCtx.fillStyle = tagColor;
+        biCtx.fillRect(14, H - 24, 148 * countdownPct, 10);
+        biCtx.strokeStyle = INK;
+        biCtx.lineWidth = 1.6;
+        biCtx.strokeRect(14, H - 24, 148, 10);
+      }
+    }
+
+    // ==================== 10. Phase 2 雙斜角特寫分鏡彈窗 ====================
+    function showP2SlantedCutin(trapKey, tier, bossResult, trapTitle, trapSfx, bossSpriteKey, bossLine, effectText) {
+      const c = p2CutinCtx;
+      const W = 700, H = 280;
+      c.clearRect(0, 0, W, H);
+
+      let lx = 24, ly = 32, lw = 295, lh = 208, lSkew = 10, lBg = '#faf7f0';
+      if (tier === 'HALF') {
+        lx = 42; ly = 54; lw = 248; lh = 166; lSkew = 14; lBg = '#f3eee4';
+      } else if (tier === 'OVER') {
+        lx = 10; ly = 14; lw = 326; lh = 246; lSkew = 16; lBg = '#e1efe7';
+      }
+
+      drawSlantedFrame(c, lx, ly, lw, lh, lSkew, lBg, tier === 'OVER' ? 3.5 : 2.6, () => {
+        const cx = lx + lw * 0.5;
+        const cy = ly + lh * 0.54;
+        if (tier === 'OVER') {
+          c.strokeStyle = 'rgba(201, 93, 76, 0.35)';
+          c.lineWidth = 2.2;
+          for (let i = 0; i < 18; i++) {
+            const ang = (i / 18) * Math.PI * 2;
+            c.beginPath();
+            c.moveTo(cx + Math.cos(ang) * 40, cy + Math.sin(ang) * 30);
+            c.lineTo(cx + Math.cos(ang) * 185, cy + Math.sin(ang) * 145);
+            c.stroke();
+          }
+        }
+        drawTrapCutinArt(c, cx, cy, trapKey, tier);
+        const tagBg = tier === 'OVER' ? '#c95d4c' : (tier === 'HALF' ? '#8b847c' : '#6d9468');
+        inkRect(c, lx + 14, ly + 10, lw - 32, 24, tagBg, 2);
+        c.fillStyle = '#faf7f0'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center';
+        c.fillText(trapTitle, lx + lw * 0.5 - 2, ly + 26);
+
+        c.fillStyle = tier === 'OVER' ? '#c95d4c' : INK;
+        c.font = `900 ${tier === 'OVER' ? 28 : 20}px "PingFang HK", serif`;
+        c.lineWidth = 4; c.strokeStyle = '#faf7f0';
+        c.strokeText(trapSfx, cx, ly + lh - 18);
+        c.fillText(trapSfx, cx, ly + lh - 18);
+      });
+
+      const rx = 352, ry = 18, rw = 334, rh = 238;
+      const rBg = bossResult === 'COUNTER' ? '#dce7f0' : (bossResult === 'BACKFIRE' ? '#f5ebd8' : '#eef2ea');
+      drawSlantedFrame(c, rx, ry, rw, rh, 12, rBg, bossResult === 'COUNTER' ? 3.5 : 2.8, () => {
+        drawComicSprite(c, bossSpriteKey, rx + 8, ry + 12, 165, 195, false, 0.48);
+
+        const bx = rx + 174, by = ry + 18, bw = 144, bh = 138;
+        inkRect(c, bx, by, bw, bh, '#faf7f0', 2);
+        c.fillStyle = INK; c.font = 'bold 12px "PingFang HK", sans-serif'; c.textAlign = 'left';
+        wrapCanvasText(c, `「${bossLine}」`, bx + 8, by + 22, bw - 16, 17);
+
+        const efBg = bossResult === 'BACKFIRE' ? '#c95d4c' : (bossResult === 'COUNTER' ? '#f3d299' : '#6d9468');
+        const efFg = bossResult === 'COUNTER' ? INK : '#faf7f0';
+        inkRect(c, rx + 18, ry + rh - 38, rw - 38, 28, efBg, 2);
+        c.fillStyle = efFg; c.font = '900 13px sans-serif'; c.textAlign = 'center';
+        c.fillText(`${effectText} (點此繼續 ▶)`, rx + rw * 0.5 - 2, ry + rh - 19);
+      });
+
+      p2CutinModal.classList.remove('hidden');
+      p2CutinCanvas.classList.remove('cutin-pop-anim');
+      void p2CutinCanvas.offsetWidth;
+      p2CutinCanvas.classList.add('cutin-pop-anim');
+      clearTimeout(p2CutinTimer);
+      p2CutinTimer = setTimeout(hideP2Cutin, 2800);
+    }
+
+    function drawTrapCutinArt(c, cx, cy, trapKey, tier) {
+      c.save();
+      c.translate(cx, cy);
+      c.strokeStyle = INK; c.lineWidth = 2.4;
+      if (trapKey === 'lights') {
+        inkRect(c, -70, -24, 140, 26, tier === 'OVER' ? '#86c492' : '#faf7f0', 2.4);
+        if (tier !== 'HALF') {
+          c.fillStyle = tier === 'OVER' ? 'rgba(134, 196, 146, 0.55)' : 'rgba(243, 210, 153, 0.55)';
+          c.beginPath(); c.moveTo(-66, 2); c.lineTo(-95, 68); c.lineTo(95, 68); c.lineTo(66, 2); c.closePath(); c.fill();
+        }
+        if (tier === 'OVER') { c.font = '38px sans-serif'; c.textAlign = 'center'; c.fillText('👻', 0, 48); }
+      } else if (trapKey === 'printer') {
+        inkRect(c, -48, -10, 96, 54, '#ebe5d8', 2.4);
+        const cnt = tier === 'OVER' ? 5 : (tier === 'READY' ? 2 : 1);
+        for (let i = 0; i < cnt; i++) {
+          c.save(); c.translate(-20 + i * 12, -24 - i * 8); c.rotate((i - 1) * 0.14);
+          inkRect(c, -24, -12, 48, 24, '#faf7f0', 1.8);
+          if (tier !== 'HALF') {
+            c.fillStyle = '#c95d4c'; c.font = 'bold 9px serif'; c.textAlign = 'center';
+            c.fillText('還我放工!', 0, 3);
+          }
+          c.restore();
+        }
+      } else if (trapKey === 'ac') {
+        inkRect(c, -64, -32, 128, 46, '#faf7f0', 2.4);
+        c.fillStyle = INK; c.fillRect(-52, 2, 104, 6);
+        c.fillStyle = tier === 'HALF' ? '#8b847c' : '#5a89ad';
+        c.font = 'bold 14px monospace'; c.textAlign = 'right';
+        c.fillText(tier === 'HALF' ? '26°C' : '14°C', 52, -10);
+        if (tier === 'OVER') { c.font = '32px sans-serif'; c.textAlign = 'center'; c.fillText('❄️🖐️❄️', 0, 52); }
+      } else if (trapKey === 'speaker') {
+        inkRect(c, -30, -34, 60, 74, '#5a89ad', 2.4);
+        c.fillStyle = '#faf7f0'; c.beginPath(); c.arc(0, 4, 20, 0, Math.PI * 2); c.fill(); c.stroke();
+        if (tier !== 'HALF') {
+          c.strokeStyle = tier === 'OVER' ? '#c95d4c' : '#5a89ad'; c.lineWidth = 2.6;
+          c.beginPath(); c.arc(0, 4, 34, -0.7, 0.7); c.arc(0, 4, 46, -0.7, 0.7); c.stroke();
+        }
+      } else if (trapKey === 'water') {
+        inkRect(c, -26, 2, 52, 52, '#faf7f0', 2.4);
+        inkRect(c, -22, -46, 44, 48, tier === 'HALF' ? '#e3b290' : '#c95d4c', 2.4);
+        if (tier === 'OVER') { c.font = '34px sans-serif'; c.textAlign = 'center'; c.fillText('🖐️', 0, -48); }
+      } else if (trapKey === 'ghost') {
+        c.beginPath(); c.moveTo(0, -44); c.lineTo(0, 56); c.stroke();
+        inkRect(c, -24, -18, 48, 58, '#faf7f0', 2.2);
+        c.fillStyle = '#332a25'; c.beginPath(); c.arc(0, -30, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+        if (tier === 'OVER') { c.font = '34px sans-serif'; c.textAlign = 'center'; c.fillText('👻', 34, -14); }
+      }
+      c.restore();
+    }
+
+    // ==================== 11. 6 大多格斜角漫畫結局跨頁 ====================
+    function drawEndingArt(id) {
+      const c = eCtx;
+      const W = 560, H = 350;
+      c.clearRect(0, 0, W, H);
+      c.fillStyle = '#f6f2e8';
+      c.fillRect(0, 0, W, H);
+
+      function drawBubble(x, y, text, bg = '#faf7f0') {
+        c.save();
+        c.font = 'bold 13px "PingFang HK", sans-serif';
+        const tw = c.measureText(text).width;
+        const bw = tw + 22, bh = 28;
+        const bx = Math.max(12, Math.min(W - bw - 12, x - bw / 2));
+        inkRect(c, bx, y, bw, bh, bg, 2.2);
+        c.fillStyle = INK; c.textAlign = 'center';
+        c.fillText(text, bx + bw / 2, y + 19);
+        c.restore();
+      }
+
+      if (id === 1) {
+        drawSlantedFrame(c, 14, 14, 336, H - 28, 10, '#f4ecde', 2.8, () => {
+          const bg = comicAssets.assets.bg_haunted;
+          if (bg && bg.ready) c.drawImage(bg.drawable, 0, 0, 360, H);
+          inkRect(c, 28, 24, 86, 26, '#6d9468', 2);
+          c.fillStyle = '#faf7f0'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center';
+          c.fillText('EXIT / 出口', 71, 41);
+          drawComicSprite(c, 'boss_scared', 110, 56, 195, 275, false, 1.0);
+          c.font = '900 28px serif'; c.fillStyle = '#c95d4c'; c.fillText('嗖——！', 84, 110);
+        });
+        drawSlantedFrame(c, 362, 16, 182, H - 32, 8, '#eef3ec', 2.6, () => {
+          drawComicSprite(c, 'worker_trap', 355, 65, 195, 265, false, 0.85);
+          c.font = '32px sans-serif'; c.textAlign = 'center'; c.fillText('👍', 506, 215);
+        });
+        drawBubble(235, 22, '呢度好邪！今日早收！！');
+        drawBubble(455, 24, '準時收工！', '#eef7ee');
+      } else if (id === 2) {
+        drawSlantedFrame(c, 14, 14, W - 30, H - 28, 10, '#dce8df', 2.8, () => {
+          const bg = comicAssets.assets.bg_haunted;
+          if (bg && bg.ready) c.drawImage(bg.drawable, 14, 14, W - 30, H - 28);
+          inkRect(c, 405, 24, 112, 32, '#6d9468', 2.2);
+          c.fillStyle = '#faf7f0'; c.font = 'bold 15px sans-serif'; c.textAlign = 'center';
+          c.fillText('EXIT 出口', 461, 45);
+          drawComicSprite(c, 'worker_trap', 250, 74, 210, 265, false, 0.9);
+          drawComicSprite(c, 'boss_scared', 95, 58, 195, 275, true, 1.0);
+        });
+        drawBubble(240, 22, '阿仔千祈唔好撇低我呀！！', '#f5e9d3');
+      } else if (id === 3) {
+        drawSlantedFrame(c, 14, 14, 330, H - 28, 8, '#e6eef2', 2.6, () => {
+          drawComicSprite(c, 'boss_scared', 75, 52, 210, 285, false, 1.0);
+        });
+        drawSlantedFrame(c, 356, 18, 188, H - 34, 8, '#f0e9db', 2.6, () => {
+          drawComicSprite(c, 'worker_trap', 350, 72, 195, 260, false, 0.85);
+        });
+        drawBubble(235, 20, '今日風水唔好，你早啲走啦！');
+      } else if (id === 4) {
+        drawSlantedFrame(c, 14, 16, 248, H - 32, 8, '#dce3ec', 2.6, () => {
+          drawComicSprite(c, 'worker_work', 24, 72, 225, 260, false, 0.88);
+        });
+        drawSlantedFrame(c, 274, 14, 270, H - 30, 10, '#faf7f0', 2.8, () => {
+          drawComicSprite(c, 'boss_scared', 310, 54, 195, 280, true, 1.0);
+          c.font = '38px sans-serif'; c.textAlign = 'center'; c.fillText('👍', 320, 205);
+        });
+        drawBubble(295, 20, '無嘢嘅～你頂住先！我走先喇！', '#f5e9d3');
+      } else if (id === 5) {
+        drawSlantedFrame(c, 14, 14, W - 30, H - 28, 10, '#e8dfd0', 2.8, () => {
+          const bg = comicAssets.assets.bg_haunted;
+          if (bg && bg.ready) c.drawImage(bg.drawable, 14, 14, W - 30, H - 28);
+          drawComicSprite(c, 'boss_patrol', 115, 50, 210, 285, true, 1.0);
+          inkRect(c, 368, 192, 142, 42, '#c95d4c', 2.4);
+          c.fillStyle = '#faf7f0'; c.font = 'bold 18px sans-serif'; c.textAlign = 'center';
+          c.fillText('URGENT!!', 439, 220);
+        });
+        drawBubble(285, 18, '壞燈咪開手機電筒照住做囉！');
+      } else {
+        drawSlantedFrame(c, 14, 14, 298, H - 28, 10, '#f2d6cf', 2.8, () => {
+          drawComicSprite(c, 'boss_angry', 62, 50, 210, 285, false, 1.0);
+        });
+        drawSlantedFrame(c, 324, 16, 220, H - 32, 8, '#f0e9db', 2.6, () => {
+          drawComicSprite(c, 'worker_work', 328, 84, 210, 245, false, 0.88);
+          inkRect(c, 342, 32, 184, 38, '#c95d4c', 2.2);
+          c.fillStyle = '#faf7f0'; c.font = '900 18px sans-serif'; c.textAlign = 'center';
+          c.fillText('雙倍地獄 OT!!', 434, 57);
+        });
+        drawBubble(230, 18, '抓到正！今晚通宵！');
+      }
+    }
+
+    // ==================== 12. 遊戲流程控制 ====================
+    function startGame() {
+      sfx.unlock();
+      state.screen = 'PHASE1';
+      state.elapsedP1 = 0;
+      state.workProgress = 0;
+      state.workTarget = BASE_WORK_TARGET;
+      state.reachedTargetChime = false;
+      state.strikes = 0;
+      state.holdingWork = false;
+      state.tamperTimer = 0;
+      state.activeTrapKey = null;
+      state.stunTimer = 0;
+
+      state.bossState = 'PATROL';
+      state.bossTimer = 3.0;
+      state.bossX = 0.25;
+      state.bossDir = 1;
+      state.bossWalkPhase = 0;
+      state.bossSpeech = '今朝精神啲，唔好偷懶！';
+      state.bossSpeechTimer = 2.4;
+      state.safeComplimentGiven = false;
+
+      state.eventCooldown = 7.0;
+      state.pendingEvent = null;
+      state.eventWarningTimer = 0;
+      state.activeEvent = null;
+      state.eventTimer = 0;
+      state.eventQueue = shuffleArray(P1_EVENT_KEYS);
+
+      state.bossScaredLevel = 0;
+      state.bossFlinchTimer = 0;
+      state.backfireCount = 0;
+      state.stanceOrder = shuffleArray([0, 1, 2, 3, 4, 5]);
+      state.currentStanceIdx = 0;
+
+      TRAP_KEYS.forEach(k => {
+        state.traps[k].progress = 0;
+        state.traps[k].used = false;
+      });
+
+      state.escapeRate = 10;
+      state.workBonusRate = 0;
+      state.trapBonusRate = 0;
+      state.comboBonusRate = 0;
+      state.readyTriggered = 0;
+      state.overTriggered = 0;
+      state.normalComboDone = false;
+      state.superComboDone = false;
+
+      state.fx.shake = 0;
+      state.fx.lightFlicker = 0;
+      state.fx.lightOver = false;
+      state.fx.printerPapers = [];
+      state.fx.acMist = 0;
+      state.fx.acSnow = [];
+      state.fx.acHandprint = 0;
+      state.fx.speakerWaves = 0;
+      state.fx.waterBlood = 0;
+      state.fx.waterHand = 0;
+      state.fx.wigGhost = 0;
+      state.fx.wigCeiling = 0;
+      state.fx.urgentFileFlash = 0;
+      state.fx.comicTexts = [];
+      state.fx.particles = [];
+
+      modalStart.classList.add('hidden');
+      modalRolling.classList.add('hidden');
+      modalEnding.classList.add('hidden');
+      modalGallery.classList.add('hidden');
+      modalSprites.classList.add('hidden');
+      comboBanner.classList.add('hidden');
+      hideP2Cutin();
+
+      phaseSubBanner.textContent = '第一階段：上班潛伏期';
+      hudP1Content.classList.remove('hidden');
+      hudP2Content.classList.add('hidden');
+      controlsP1.classList.remove('hidden');
+      controlsP2.classList.add('hidden');
+      bossInsetPanel.classList.remove('inset-alert');
+      btnWork.classList.remove('is-holding', 'is-boosted');
+
+      resizeCanvas();
+      updateP1UI();
+      showToast('09:00 返工！長按「瘋狂扮工」衝 160，狂點 6 大機關可破 200% 爆錶！', 2500);
+    }
+
+    function startEventForeshadowing() {
+      if (state.eventQueue.length === 0) state.eventQueue = shuffleArray(P1_EVENT_KEYS);
+      const evKey = state.eventQueue.pop();
+      const ev = P1_EVENTS[evKey];
+
+      state.bossState = 'EVENT_WARNING';
+      state.pendingEvent = evKey;
+      state.eventWarningTimer = EVENT_WARNING_DURATION;
+      if (ev.isDanger) bossInsetPanel.classList.add('inset-alert');
+      sfx.playForeshadowCue();
+    }
+
+    function activatePendingEvent() {
+      const evKey = state.pendingEvent;
+      const ev = P1_EVENTS[evKey];
+      state.pendingEvent = null;
+      state.bossState = 'EVENT';
+      state.activeEvent = evKey;
+      state.eventTimer = ev.duration;
+      state.bossSpeech = ev.speech;
+      state.bossSpeechTimer = Math.min(3.5, ev.duration);
+
+      sfx.playEventCue(evKey);
+      showToast(`${ev.tag}：${ev.activeText}`, 2600);
+
+      if (evKey === 'WIFE_CALL') {
+        bossInsetPanel.classList.remove('inset-alert');
+        spawnComicText('黃金偷雞期！', CW * 0.48, CH * 0.34, '#6d9468', 22, -0.06);
+      } else if (evKey === 'FAKE_OUT') {
+        bossInsetPanel.classList.add('inset-alert');
+        spawnComicText('⚡回馬槍！', CW * 0.36, CH * 0.32, '#c95d4c', 26, -0.1);
+      } else if (evKey === 'HOVER_DESK') {
+        bossInsetPanel.classList.add('inset-alert');
+        spawnComicText('死亡凝視！工作×2', CW * 0.48, CH * 0.34, '#5a89ad', 22, -0.08);
+        btnWork.classList.add('is-boosted');
+      } else if (evKey === 'STOMACHACHE') {
+        bossInsetPanel.classList.remove('inset-alert');
+        spawnComicText('安裝加速 ×1.3！', CW * 0.48, CH * 0.34, '#6d9468', 23, -0.08);
+      } else if (evKey === 'EGG_TART') {
+        bossInsetPanel.classList.remove('inset-alert');
+        state.workTarget += 15;
+        if (state.workProgress < state.workTarget) state.reachedTargetChime = false;
+        state.fx.urgentFileFlash = 2.6;
+        spawnComicText('急件 +15！', CW * 0.50, CH * 0.62, '#c95d4c', 22, 0.06);
+      }
+      updateP1UI();
+    }
+
+    function endCurrentP1Event() {
+      state.activeEvent = null;
+      state.bossState = 'PATROL';
+      state.bossTimer = 2.4 + Math.random() * 1.8;
+      state.eventCooldown = 8.5 + Math.random() * 3.5;
+      bossInsetPanel.classList.remove('inset-alert');
+      btnWork.classList.remove('is-boosted');
+    }
+
+    function recalcEscapeRate() {
+      const raw = 10 + state.workBonusRate + state.trapBonusRate + state.comboBonusRate;
+      state.escapeRate = Math.max(0, Math.min(100, Math.round(raw)));
+    }
+
+    function getCurrentStance() {
+      const idx = state.stanceOrder[state.currentStanceIdx % state.stanceOrder.length] || 0;
+      return BOSS_STANCES[idx];
+    }
+
+    function enterPhase2() {
+      state.screen = 'PHASE2';
+      state.holdingWork = false;
+      state.tamperTimer = 0;
+      state.activeEvent = null;
+      state.pendingEvent = null;
+      state.bossX = 0.25;
+      btnWork.classList.remove('is-holding', 'is-boosted');
+      bossInsetPanel.classList.remove('inset-alert');
+
+      const curWork = Math.floor(state.workProgress);
+      const excess = curWork - state.workTarget;
+      if (excess >= 0) {
+        state.workBonusRate = Math.floor(excess / 10) * 2;
+        if (state.workBonusRate > 0) {
+          hudP2WorkTag.textContent = `👑捲王 +${state.workBonusRate}%`;
+          hudP2WorkTag.className = 'text-[9px] px-1 rounded bg-[#d9935a] text-[#1e1e1e] font-bold';
+        } else {
+          hudP2WorkTag.textContent = '✅達標';
+          hudP2WorkTag.className = 'text-[9px] px-1 rounded bg-[#6d9468] text-[#faf7f0] font-bold';
+        }
+      } else {
+        state.workBonusRate = -30;
+        hudP2WorkTag.textContent = '📉欠工 -30%';
+        hudP2WorkTag.className = 'text-[9px] px-1 rounded bg-[#c95d4c] text-[#faf7f0] font-bold';
+      }
+
+      state.trapBonusRate = 0;
+      state.comboBonusRate = 0;
+      recalcEscapeRate();
+
+      phaseSubBanner.textContent = '第二階段：18:00 收工攻防戰';
+      hudP1Content.classList.add('hidden');
+      hudP2Content.classList.remove('hidden');
+      controlsP1.classList.add('hidden');
+      controlsP2.classList.remove('hidden');
+
+      sfx.playWarnHeartbeat();
+      updateP2UI();
+      showToast('18:00！睇實右上角斜角框老細嘅「強裝鎮定」招式，揀啱剋制機關【一擊破防】！', 2800);
+    }
+
+    function handleCaught(trapKey) {
+      state.strikes++;
+      state.stunTimer = 1.25;
+      state.tamperTimer = 0;
+      state.holdingWork = false;
+      btnWork.classList.remove('is-holding');
+
+      if (trapKey && state.traps[trapKey]) state.traps[trapKey].progress = 0;
+      state.workTarget += CAUGHT_WORK_PENALTY;
+      if (state.workProgress < state.workTarget) state.reachedTargetChime = false;
+
+      state.bossSpeech = '抓到正！今晚通宵！';
+      state.bossSpeechTimer = 2.6;
+      state.fx.shake = 0.45;
+
+      spawnComicText('斷正！！', CW * 0.48, CH * 0.42, '#c95d4c', 30, -0.1);
+      sfx.playCaught();
+      showToast(`💢 斷正！機關歸零，工作需求 +${CAUGHT_WORK_PENALTY}（現需 ${state.workTarget}）`, 2400);
+      updateP1UI();
+
+      if (state.strikes >= 3) {
+        state.screen = 'END';
+        sfx.playLose();
+        showEndingById(6, false);
+      }
+    }
+
+    // ==================== 13. Phase 1 連點機關 ====================
+    function tapGadget(trapKey, btnEl) {
+      if (state.screen !== 'PHASE1' || state.stunTimer > 0) return;
+      const trap = state.traps[trapKey];
+      const cfg = TRAP_CONFIG[trapKey];
+      if (!trap || !cfg) return;
+
+      const isDangerous =
+        state.bossState === 'CHECKING' ||
+        (state.bossState === 'EVENT' && (state.activeEvent === 'HOVER_DESK' || state.activeEvent === 'FAKE_OUT'));
+
+      if (isDangerous) {
+        handleCaught(trapKey);
+        return;
+      }
+
+      if (trap.progress >= MAX_TRAP_PROGRESS) {
+        showToast(`🔥 ${cfg.icon} ${cfg.name}已達 200% 極限爆錶！`, 1400);
+        return;
+      }
+
+      state.holdingWork = false;
+      btnWork.classList.remove('is-holding');
+      state.tamperTimer = 0.45;
+      state.activeTrapKey = trapKey;
+
+      const mult = (state.bossState === 'EVENT' && state.activeEvent === 'STOMACHACHE') ? 1.3 : 1.0;
+      const gain = Math.round(cfg.tapGain * mult);
+      const prev = trap.progress;
+      trap.progress = Math.min(MAX_TRAP_PROGRESS, trap.progress + gain);
+
+      if (btnEl) {
+        btnEl.classList.remove('tap-bounce');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('tap-bounce');
+      }
+
+      const ax = CW * cfg.anchor.x;
+      const ay = CH * cfg.anchor.y;
+      const isOver = trap.progress >= OVERCHARGE_THRESHOLD;
+      state.fx.particles.push({
+        x: ax + (Math.random() - 0.5) * 20,
+        y: ay + (Math.random() - 0.5) * 12,
+        vx: (Math.random() - 0.5) * 40,
+        vy: -48,
+        color: isOver ? '#c95d4c' : (mult > 1 ? '#6d9468' : '#c98842'),
+        text: isOver ? `🔥+${gain}%` : `+${gain}%`,
+        life: 0.55
+      });
+      if (Math.random() < 0.35) {
+        spawnComicText(Math.random() < 0.5 ? '咔嚓！' : '偷雞中...', CW * 0.55, CH * 0.44, '#c98842', 16, -0.08);
+      }
+
+      if (prev < 100 && trap.progress >= 100) {
+        sfx.playTrapReady();
+        spawnComicText('就緒！', ax, ay - 10, '#6d9468', 18, -0.08);
+        showToast(`✅ ${cfg.icon} ${cfg.name} 100% 就緒！繼續狂點可破 130% 爆錶！`, 1700);
+      } else if (prev < OVERCHARGE_THRESHOLD && trap.progress >= OVERCHARGE_THRESHOLD) {
+        sfx.playOverchargeZap();
+        spawnComicText('🔥爆錶超載！', ax, ay - 12, '#c95d4c', 20, -0.12);
+      } else {
+        sfx.playTapClick(trap.progress);
+      }
+
+      updateP1UI();
+    }
+
+    // ==================== 14. Phase 2 見招拆招 ====================
+    function showComboBanner(text, bgClass) {
+      comboBannerText.textContent = text;
+      comboBannerText.className = `${bgClass} border-2.5 border-[#1e1e1e] px-4 py-1 rounded shadow-[3px_3px_0_#1e1e1e] text-xs sm:text-base font-black`;
+      comboBanner.classList.remove('hidden');
+      setTimeout(() => comboBanner.classList.add('hidden'), 2400);
+    }
+
+    function triggerRemoteTrap(trapKey) {
+      if (state.screen !== 'PHASE2') return;
+      const trap = state.traps[trapKey];
+      const cfg = TRAP_CONFIG[trapKey];
+      if (!trap || trap.used || trap.progress <= 0) return;
+
+      trap.used = true;
+      const stance = getCurrentStance();
+      const isCounter = stance.counter === trapKey;
+      const isBackfireStance = stance.backfire === trapKey;
+      const tier = trap.progress >= OVERCHARGE_THRESHOLD ? 'OVER' : (trap.progress >= 100 ? 'READY' : 'HALF');
+
+      const trapTitle = tier === 'OVER'
+        ? `🔥 爆錶超載！${cfg.icon} ${cfg.fullName}`
+        : (tier === 'READY' ? `✅ 完整啟動！${cfg.icon} ${cfg.fullName}` : `⚠️ 半成品翻車…${cfg.icon} ${cfg.fullName}`);
+      const trapSfx = tier === 'OVER' ? cfg.overSfxWord : (tier === 'READY' ? cfg.sfxWord : '噗嗤…');
+
+      if (tier === 'HALF' && Math.random() < 0.72) {
+        state.backfireCount++;
+        state.trapBonusRate -= 10;
+        recalcEscapeRate();
+        state.fx.shake = 0.22;
+        sfx.playBackfire();
+        showP2SlantedCutin(trapKey, 'HALF', 'BACKFIRE', trapTitle, trapSfx, 'boss_angry', cfg.halfLine, '💥 半成品翻車！收工率 -10%');
+      } else if (isBackfireStance) {
+        state.backfireCount++;
+        state.trapBonusRate -= 12;
+        recalcEscapeRate();
+        state.fx.shake = 0.28;
+        sfx.playBackfire();
+        showP2SlantedCutin(trapKey, tier, 'BACKFIRE', trapTitle, trapSfx, 'boss_angry', stance.backfireLine, '⚠️ 弄巧成拙！收工率 -12%');
+      } else if (isCounter && tier !== 'HALF') {
+        const bonus = (tier === 'OVER' ? cfg.overBonus : cfg.normalBonus) + 20;
+        state.readyTriggered++;
+        if (tier === 'OVER') state.overTriggered++;
+        state.bossScaredLevel = Math.min(4, state.bossScaredLevel + 2);
+        state.bossFlinchTimer = 0.75;
+        state.trapBonusRate += bonus;
+        recalcEscapeRate();
+        state.fx.shake = 0.52;
+        sfx.playCounterCrit();
+        spawnTrapVisualFx(trapKey, true);
+        showP2SlantedCutin(trapKey, tier, 'COUNTER', trapTitle, trapSfx, 'boss_scared', stance.counterLine, `🎯 一擊破防！收工率 +${bonus}%`);
+      } else {
+        const bonus = tier === 'OVER' ? cfg.overBonus : (tier === 'READY' ? cfg.normalBonus : 5);
+        if (tier !== 'HALF') state.readyTriggered++;
+        if (tier === 'OVER') state.overTriggered++;
+        state.bossScaredLevel = Math.min(4, state.bossScaredLevel + (tier === 'OVER' ? 2 : 1));
+        state.bossFlinchTimer = 0.55;
+        state.trapBonusRate += bonus;
+        recalcEscapeRate();
+        state.fx.shake = 0.34;
+        sfx.playSpooky(trapKey, tier === 'OVER');
+        spawnTrapVisualFx(trapKey, tier === 'OVER');
+        const line = tier === 'OVER' ? cfg.overLine : cfg.normalLine;
+        showP2SlantedCutin(trapKey, tier, 'NORMAL', trapTitle, trapSfx, 'boss_scared', line, `😱 驚魂未定！收工率 +${bonus}%`);
+      }
+
+      if (state.readyTriggered >= 3 && !state.normalComboDone) {
+        state.normalComboDone = true;
+        state.comboBonusRate += 20;
+        recalcEscapeRate();
+        sfx.playCombo();
+        showComboBanner('👻 猛鬼降臨 COMBO！收工機率 +20%', 'bg-[#f3d299] text-[#1e1e1e]');
+      }
+      if (state.overTriggered >= 2 && !state.superComboDone) {
+        state.superComboDone = true;
+        state.comboBonusRate += 25;
+        recalcEscapeRate();
+        sfx.playCombo();
+        showComboBanner('🔥 猛鬼降臨 SUPER COMBO！收工機率 +25%', 'bg-[#c95d4c] text-[#faf7f0]');
+      }
+
+      state.currentStanceIdx++;
+      updateP2UI();
+    }
+
+    function spawnTrapVisualFx(trapKey, isOver) {
+      if (trapKey === 'lights') {
+        state.fx.lightFlicker = isOver ? 4.5 : 3.2;
+        state.fx.lightOver = isOver;
+      } else if (trapKey === 'printer') {
+        const count = isOver ? 28 : 14;
+        for (let i = 0; i < count; i++) {
+          state.fx.printerPapers.push({
+            x: CW * 0.82, y: CH * 0.62,
+            vx: -((isOver ? 105 : 65) + Math.random() * 140),
+            vy: -120 - Math.random() * 110,
+            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 10,
+            life: 2.8 + Math.random() * 1.2
+          });
+        }
+      } else if (trapKey === 'ac') {
+        state.fx.acMist = isOver ? 5.0 : 3.8;
+        if (isOver) {
+          state.fx.acHandprint = 5.0;
+          for (let i = 0; i < 34; i++) {
+            state.fx.acSnow.push({
+              x: Math.random() * CW, y: -Math.random() * CH * 0.5,
+              vx: -22 + Math.random() * 44, vy: 50 + Math.random() * 65,
+              r: 2 + Math.random() * 3, life: 4.5
+            });
+          }
+        }
+      } else if (trapKey === 'speaker') {
+        state.fx.speakerWaves = isOver ? 4.5 : 3.2;
+      } else if (trapKey === 'water') {
+        state.fx.waterBlood = isOver ? 5.0 : 4.0;
+        if (isOver) state.fx.waterHand = 4.5;
+      } else if (trapKey === 'ghost') {
+        state.fx.wigGhost = 4.0;
+        if (isOver) state.fx.wigCeiling = 3.5;
+      }
+    }
+
+    function attemptEscape() {
+      if (state.screen !== 'PHASE2') return;
+      hideP2Cutin();
+      state.screen = 'ROLLING';
+      modalRolling.classList.remove('hidden');
+      document.getElementById('rolling-text').textContent = `目前收工成功率：${state.escapeRate}%`;
+      const bar = document.getElementById('rolling-bar');
+      bar.style.width = '0%';
+
+      let progress = 0;
+      const rollInterval = setInterval(() => {
+        progress += 10;
+        bar.style.width = `${Math.min(100, progress)}%`;
+        sfx.playTone(300 + progress * 4.0, 'sine', 0.05, 0.055);
+        if (progress >= 100) {
+          clearInterval(rollInterval);
+          modalRolling.classList.add('hidden');
+          const success = Math.random() * 100 < state.escapeRate;
+          state.screen = 'END';
+
+          let endingId = 5;
+          if (success) {
+            sfx.playWin();
+            if (state.escapeRate >= 90) endingId = 1;
+            else if (state.escapeRate >= 70) endingId = 2;
+            else endingId = 3;
+          } else {
+            sfx.playLose();
+            if (state.strikes >= 2 || state.backfireCount >= 2) endingId = 6;
+            else if (state.escapeRate >= 45) endingId = 4;
+            else endingId = 5;
+          }
+          showEndingById(endingId, false);
+        }
+      }, 90);
+    }
+
+    function showEndingById(endingId, isGalleryPreview = false) {
+      const endData = ENDINGS.find(e => e.id === endingId) || ENDINGS[0];
+      if (!isGalleryPreview) unlockEnding(endData.id);
+
+      const rankTag = document.getElementById('end-rank-tag');
+      rankTag.textContent = endData.rank;
+      rankTag.className = `absolute top-1.5 left-1.5 px-2 py-0.5 border-2 border-[#1e1e1e] font-black text-xs shadow-[2px_2px_0_#1e1e1e] rounded-sm ${endData.badgeClass}`;
+
+      document.getElementById('end-num-tag').textContent = isGalleryPreview
+        ? `📖 圖鑑預覽 · 結局 ${endData.id} / 6`
+        : `結局 ${endData.id} / 6`;
+      document.getElementById('end-title').textContent = endData.title;
+      document.getElementById('end-desc').textContent = endData.text;
+
+      const readyCount = Object.values(state.traps).filter(t => t.progress >= 100).length;
+      const overCount = Object.values(state.traps).filter(t => t.progress >= OVERCHARGE_THRESHOLD).length;
+      const curWork = Math.floor(state.workProgress);
+      const excess = curWork - state.workTarget;
+      document.getElementById('stat-work').textContent = isGalleryPreview
+        ? '圖鑑模式'
+        : (excess > 0 ? `${curWork}/${state.workTarget}(+${excess})` : `${curWork}/${state.workTarget}`);
+      document.getElementById('stat-traps').textContent = isGalleryPreview ? '—' : `${readyCount}/${overCount}🔥`;
+      document.getElementById('stat-caught').textContent = isGalleryPreview ? '—' : `${state.strikes}次`;
+      document.getElementById('stat-rate').textContent = isGalleryPreview ? '—' : `${state.escapeRate}%`;
+
+      drawEndingArt(endData.id);
+      modalGallery.classList.add('hidden');
+      modalEnding.classList.remove('hidden');
+    }
+
+    // ==================== 15. 圖鑑與 7 張漫畫圖層檢視 UI (乾淨 DOM 構建，零嵌套語法風險) ====================
+    let galleryReturnScreen = 'START';
+    let galleryPreviewAll = false;
+
+    function renderGalleryGrid() {
+      const grid = document.getElementById('gallery-grid');
+      if (!grid) return;
+      document.getElementById('gallery-unlock-count').textContent = `已解鎖 ${unlockedEndings.size} / 6`;
+      document.getElementById('btn-toggle-preview-all').textContent = `👁️ 預覽全部：${galleryPreviewAll ? '開' : '關'}`;
+      grid.innerHTML = '';
+
+      ENDINGS.forEach(e => {
+        const isUnlocked = unlockedEndings.has(e.id);
+        const canOpen = isUnlocked || galleryPreviewAll;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `sketch-btn ${isUnlocked ? 'bg-[#faf7f0]' : 'bg-[#ece5d5]'} p-2 flex flex-col justify-between text-left`;
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-center justify-between gap-1 w-full';
+
+        const rankSpan = document.createElement('span');
+        rankSpan.className = `text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 border border-[#1e1e1e] rounded-sm ${e.badgeClass}`;
+        rankSpan.textContent = e.rank;
+
+        const statusSpan = document.createElement('span');
+        statusSpan.className = `text-[9px] font-bold ${isUnlocked ? 'text-[#55755e]' : 'text-[#77706a]'}`;
+        statusSpan.textContent = isUnlocked ? '✓ 已解鎖' : (galleryPreviewAll ? '👁️ 可預覽' : '🔒 未解鎖');
+
+        topRow.appendChild(rankSpan);
+        topRow.appendChild(statusSpan);
+
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'text-[10px] sm:text-xs font-black text-[#1e1e1e] leading-snug my-1';
+        titleDiv.textContent = canOpen ? e.title : '【？？？・未解鎖結局】';
+
+        const speechDiv = document.createElement('div');
+        speechDiv.className = 'text-[8px] sm:text-[9px] text-[#5c524a] font-bold truncate';
+        speechDiv.textContent = canOpen ? `「${e.speech}」` : '開啟「預覽全部」或達成條件解鎖';
+
+        card.appendChild(topRow);
+        card.appendChild(titleDiv);
+        card.appendChild(speechDiv);
+
+        card.addEventListener('click', () => {
+          sfx.unlock();
+          if (!canOpen) {
+            showToast('🔒 尚未解鎖！可按右上角「👁️ 預覽全部」直接欣賞！', 2000);
+            return;
+          }
+          showEndingById(e.id, true);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function openGallery(fromScreen) {
+      galleryReturnScreen = fromScreen;
+      renderGalleryGrid();
+      modalStart.classList.add('hidden');
+      modalEnding.classList.add('hidden');
+      modalSprites.classList.add('hidden');
+      modalGallery.classList.remove('hidden');
+    }
+
+    function renderSpriteSlotsUI() {
+      const grid = document.getElementById('sprite-slots-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      SPRITE_SLOTS.forEach(s => {
+        const slot = comicAssets.assets[s.key];
+        const card = document.createElement('div');
+        card.className = 'bg-[#faf7f0] border-2 border-[#1e1e1e] rounded p-2 flex flex-col justify-between gap-1.5 shadow-[2px_2px_0_#1e1e1e]';
+
+        const headRow = document.createElement('div');
+        headRow.className = 'flex items-center justify-between gap-1';
+
+        const layerSpan = document.createElement('span');
+        layerSpan.className = 'text-[9px] font-black text-[#5a89ad]';
+        layerSpan.textContent = s.layer;
+
+        const badgeSpan = document.createElement('span');
+        badgeSpan.className = slot.isCustom
+          ? 'text-[9px] font-bold px-1 rounded bg-[#6d9468] text-[#faf7f0]'
+          : 'text-[9px] font-bold px-1 rounded bg-[#8b847c] text-[#faf7f0]';
+        badgeSpan.textContent = slot.isCustom ? '✓ 自訂漫畫圖' : '內建手繪立繪';
+
+        headRow.appendChild(layerSpan);
+        headRow.appendChild(badgeSpan);
+
+        const imgBox = document.createElement('div');
+        imgBox.className = 'w-full h-14 bg-[#ebe4d5] border border-[#1e1e1e] rounded-sm overflow-hidden flex items-center justify-center';
+        const imgEl = document.createElement('img');
+        imgEl.src = slot.thumbUrl;
+        imgEl.alt = s.label;
+        imgEl.className = 'max-w-full max-h-full object-contain';
+        imgBox.appendChild(imgEl);
+
+        const labelDiv = document.createElement('div');
+        labelDiv.className = 'text-[10px] font-black text-[#1e1e1e] leading-tight truncate';
+        labelDiv.textContent = s.label;
+
+        const srcDiv = document.createElement('div');
+        srcDiv.className = 'text-[8.5px] font-mono text-[#77706a] truncate';
+        srcDiv.textContent = slot.sourceName;
+
+        const uploadLabel = document.createElement('label');
+        uploadLabel.className = 'sketch-btn bg-[#efe9dc] text-[#1e1e1e] text-center py-1 text-[10px] font-black cursor-pointer';
+        uploadLabel.textContent = '替換圖檔';
+
+        const inputEl = document.createElement('input');
+        inputEl.type = 'file';
+        inputEl.accept = 'image/*';
+        inputEl.className = 'hidden';
+        inputEl.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            comicAssets.loadFromFile(s.key, e.target.files[0]);
+            showToast(`✅ 已替換圖層：${s.label}`, 1800);
+          }
+        });
+        uploadLabel.appendChild(inputEl);
+
+        card.appendChild(headRow);
+        card.appendChild(imgBox);
+        card.appendChild(labelDiv);
+        card.appendChild(srcDiv);
+        card.appendChild(uploadLabel);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderStartThumbStrip() {
+      const strip = document.getElementById('start-thumb-strip');
+      const statusEl = document.getElementById('start-comic-status');
+      if (!strip) return;
+
+      let customCount = 0;
+      strip.innerHTML = '';
+      SPRITE_SLOTS.forEach(s => {
+        const slot = comicAssets.assets[s.key];
+        if (slot.isCustom) customCount++;
+
+        const cell = document.createElement('label');
+        cell.className = `cursor-pointer border-2 ${slot.isCustom ? 'border-[#6d9468] bg-[#eef5ec]' : 'border-[#1e1e1e] bg-[#efe9dc]'} rounded p-1 flex flex-col items-center gap-0.5`;
+        cell.title = `點擊單獨替換：${s.label} (${s.defaultFile})`;
+
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'w-full h-9 flex items-center justify-center overflow-hidden';
+        const thumbImg = document.createElement('img');
+        thumbImg.src = slot.thumbUrl;
+        thumbImg.alt = s.label;
+        thumbImg.className = 'max-w-full max-h-full object-contain';
+        thumbWrap.appendChild(thumbImg);
+
+        const capSpan = document.createElement('span');
+        capSpan.className = `text-[8px] font-black truncate w-full text-center ${slot.isCustom ? 'text-[#3e6b48]' : 'text-[#5c524a]'}`;
+        capSpan.textContent = slot.isCustom ? '✓已套用' : s.defaultFile.slice(0, 6);
+
+        const fileInp = document.createElement('input');
+        fileInp.type = 'file';
+        fileInp.accept = 'image/*';
+        fileInp.className = 'hidden';
+        fileInp.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            comicAssets.loadFromFile(s.key, e.target.files[0]);
+            showToast(`✅ 已套入：${s.label}`, 1800);
+          }
+        });
+
+        cell.appendChild(thumbWrap);
+        cell.appendChild(capSpan);
+        cell.appendChild(fileInp);
+        strip.appendChild(cell);
+      });
+
+      if (statusEl) {
+        statusEl.textContent = customCount === 7
+          ? '🎉 7 / 7 張自訂漫畫圖已全部套用並儲存！按「▶ 開始工作」即刻開玩！'
+          : `目前已套用：${customCount} / 7 張自訂漫畫圖（內建手繪水彩立繪已就緒，亦可匯入自訂圖片）`;
+      }
+    }
+
+    // ==================== 16. HUD 與按鈕狀態刷新 ====================
+    function updateP1UI() {
+      const ratio = Math.min(1, state.elapsedP1 / PHASE1_DURATION);
+      const totalMins = Math.floor(ratio * 540);
+      const hh = String(9 + Math.floor(totalMins / 60)).padStart(2, '0');
+      const mm = String(totalMins % 60).padStart(2, '0');
+      hudClock.textContent = `${hh}:${mm}`;
+
+      const curWork = Math.floor(state.workProgress);
+      const target = state.workTarget;
+      const fillPct = Math.min(100, (curWork / target) * 100);
+      hudWorkBar.style.width = `${fillPct}%`;
+      hudStrikesMini.textContent = `💢${state.strikes}/3`;
+
+      const isHoverBoost = state.bossState === 'EVENT' && state.activeEvent === 'HOVER_DESK';
+      btnWorkTitle.textContent = isHoverBoost ? '🔥 扮工 ×2' : '瘋狂扮工';
+
+      if (curWork >= target) {
+        const excess = curWork - target;
+        hudWorkBar.classList.add('bar-golden');
+        hudWorkLabel.textContent = excess > 0 ? `工作 ${curWork} / ${target} (+${excess} 超額)` : `工作 ${curWork} / ${target} 達標!`;
+        btnWorkSub.textContent = isHoverBoost ? '老細讚賞！工作×2' : `👑 捲王 +${Math.floor(excess / 10) * 2}%`;
+      } else {
+        hudWorkBar.classList.remove('bar-golden');
+        hudWorkLabel.textContent = `工作 ${curWork} / ${target}`;
+        btnWorkSub.textContent = isHoverBoost ? '老細讚賞！工作×2' : `長按（尚欠 ${target - curWork}）`;
+      }
+
+      TRAP_KEYS.forEach(key => {
+        const btn = document.getElementById(`trap-btn-${key}`);
+        if (!btn) return;
+        const pct = Math.floor(state.traps[key].progress);
+        const pctEl = btn.querySelector('.trap-pct');
+        const barEl = btn.querySelector('.trap-bar');
+        barEl.style.width = `${Math.min(100, (pct / MAX_TRAP_PROGRESS) * 100)}%`;
+
+        if (pct >= OVERCHARGE_THRESHOLD) {
+          btn.classList.add('is-overcharged');
+          pctEl.textContent = `🔥${pct}%`;
+          pctEl.className = 'trap-pct font-mono text-[10px] sm:text-xs font-black text-[#b53f2e]';
+        } else if (pct >= 100) {
+          btn.classList.remove('is-overcharged');
+          pctEl.textContent = `✓${pct}%`;
+          pctEl.className = 'trap-pct font-mono text-[10px] sm:text-xs font-black text-[#3e6b48]';
+        } else {
+          btn.classList.remove('is-overcharged');
+          pctEl.textContent = `${pct}%`;
+          pctEl.className = 'trap-pct font-mono text-[10px] sm:text-xs font-black text-[#1e1e1e]';
+        }
+      });
+    }
+
+    function updateP2UI() {
+      hudEscapeLabel.textContent = `收工率 ${state.escapeRate}%`;
+      hudEscapeBar.style.width = `${state.escapeRate}%`;
+      p2RateMini.textContent = `收工機率 ${state.escapeRate}%`;
+
+      TRAP_KEYS.forEach(key => {
+        const btn = document.getElementById(`remote-btn-${key}`);
+        if (!btn) return;
+        const trap = state.traps[key];
+        const cfg = TRAP_CONFIG[key];
+        const subEl = btn.querySelector('.remote-sub');
+        btn.classList.remove('is-overcharged', 'remote-used', 'remote-disabled');
+
+        if (trap.used) {
+          btn.classList.add('remote-used');
+          subEl.textContent = '已觸發 ✓';
+        } else if (trap.progress >= OVERCHARGE_THRESHOLD) {
+          btn.classList.add('is-overcharged');
+          subEl.textContent = `🔥${Math.floor(trap.progress)}% (+${cfg.overBonus}%)`;
+        } else if (trap.progress >= 100) {
+          subEl.textContent = `就緒 +${cfg.normalBonus}%`;
+        } else if (trap.progress > 0) {
+          subEl.textContent = `⚠️半成品 ${Math.floor(trap.progress)}%`;
+        } else {
+          btn.classList.add('remote-disabled');
+          subEl.textContent = '未安裝';
+        }
+      });
+    }
+
+    // ==================== 17. 事件監聽綁定 ====================
+    document.getElementById('btn-start-game').addEventListener('click', startGame);
+    document.getElementById('btn-restart-game').addEventListener('click', startGame);
+
+    document.getElementById('btn-open-gallery-start').addEventListener('click', () => {
+      sfx.unlock();
+      openGallery('START');
+    });
+    document.getElementById('btn-open-gallery-end').addEventListener('click', () => {
+      sfx.unlock();
+      openGallery('END');
+    });
+    document.getElementById('btn-open-gallery-hud').addEventListener('click', () => {
+      sfx.unlock();
+      openGallery(state.screen);
+    });
+    document.getElementById('btn-toggle-preview-all').addEventListener('click', () => {
+      sfx.unlock();
+      galleryPreviewAll = !galleryPreviewAll;
+      renderGalleryGrid();
+    });
+    document.getElementById('btn-close-gallery').addEventListener('click', () => {
+      sfx.unlock();
+      modalGallery.classList.add('hidden');
+      if (galleryReturnScreen === 'START') modalStart.classList.remove('hidden');
+      else if (galleryReturnScreen === 'END') modalEnding.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-open-sprites').addEventListener('click', () => {
+      sfx.unlock();
+      renderSpriteSlotsUI();
+      modalSprites.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-sprites').addEventListener('click', () => {
+      sfx.unlock();
+      modalSprites.classList.add('hidden');
+    });
+    document.getElementById('btn-reset-sprites').addEventListener('click', () => {
+      sfx.unlock();
+      comicAssets.resetDefaults();
+      showToast('🎨 已還原為內建手繪水彩漫畫立繪！', 2000);
+    });
+
+    document.getElementById('input-batch-sprites').addEventListener('change', async (e) => {
+      const count = await comicAssets.importBatchFiles(e.target.files);
+      if (count > 0) {
+        showToast(`🎉 成功自動識別並去背套入 ${count} 張漫畫圖！`, 2500);
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('input-start-batch').addEventListener('change', async (e) => {
+      const count = await comicAssets.importBatchFiles(e.target.files);
+      if (count > 0) {
+        showToast(`🎉 成功自動識別並去背套入 ${count} 張漫畫圖！`, 2500);
+      }
+      e.target.value = '';
+    });
+
+    // 全螢幕拖曳圖片匯入支援 (Drag & Drop)
+    const deskEl = document.getElementById('sketchbook-desk');
+    const dragOverlay = document.getElementById('drag-drop-overlay');
+    let dragCounter = 0;
+
+    deskEl.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      dragCounter++;
+      dragOverlay.classList.remove('hidden');
+    });
+    deskEl.addEventListener('dragover', (e) => {
+      e.preventDefault();
+    });
+    deskEl.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dragCounter = Math.max(0, dragCounter - 1);
+      if (dragCounter === 0) dragOverlay.classList.add('hidden');
+    });
+    deskEl.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      dragOverlay.classList.add('hidden');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        const count = await comicAssets.importBatchFiles(e.dataTransfer.files);
+        if (count > 0) {
+          showToast(`🎉 已透過拖曳自動識別並去背套入 ${count} 張漫畫圖！`, 2600);
+        }
+      }
+    });
+
+    document.getElementById('btn-mute').addEventListener('click', (e) => {
+      sfx.unlock();
+      e.currentTarget.textContent = sfx.toggleMute() ? '🔇' : '🔊';
+    });
+
+    function startHoldWork(e) {
+      if (e) e.preventDefault();
+      sfx.unlock();
+      if (state.screen !== 'PHASE1' || state.stunTimer > 0) return;
+      state.holdingWork = true;
+      state.tamperTimer = 0;
+      btnWork.classList.add('is-holding');
+    }
+    function stopHoldWork() {
+      state.holdingWork = false;
+      btnWork.classList.remove('is-holding');
+    }
+    btnWork.addEventListener('pointerdown', startHoldWork);
+    btnWork.addEventListener('pointerup', stopHoldWork);
+    btnWork.addEventListener('pointerleave', stopHoldWork);
+    btnWork.addEventListener('pointercancel', stopHoldWork);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !e.repeat && state.screen === 'PHASE1') startHoldWork(e);
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') stopHoldWork();
+    });
+
+    TRAP_KEYS.forEach(key => {
+      const trapBtn = document.getElementById(`trap-btn-${key}`);
+      if (trapBtn) {
+        trapBtn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          sfx.unlock();
+          tapGadget(key, trapBtn);
+        });
+      }
+      const remoteBtn = document.getElementById(`remote-btn-${key}`);
+      if (remoteBtn) {
+        remoteBtn.addEventListener('click', () => {
+          sfx.unlock();
+          triggerRemoteTrap(key);
+        });
+      }
+    });
+
+    btnEscape.addEventListener('click', () => {
+      sfx.unlock();
+      attemptEscape();
+    });
+
+    // ==================== 18. 主邏輯更新 ====================
+    function update(dt) {
+      state.fx.time += dt;
+      if (state.fx.shake > 0) state.fx.shake = Math.max(0, state.fx.shake - dt);
+      if (state.bossSpeechTimer > 0) state.bossSpeechTimer = Math.max(0, state.bossSpeechTimer - dt);
+      if (state.bossFlinchTimer > 0) state.bossFlinchTimer = Math.max(0, state.bossFlinchTimer - dt);
+      if (state.fx.urgentFileFlash > 0) state.fx.urgentFileFlash = Math.max(0, state.fx.urgentFileFlash - dt);
+
+      for (let i = state.fx.particles.length - 1; i >= 0; i--) {
+        const p = state.fx.particles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (p.life <= 0) state.fx.particles.splice(i, 1);
+      }
+      for (let i = state.fx.comicTexts.length - 1; i >= 0; i--) {
+        const t = state.fx.comicTexts[i];
+        t.y += t.vy * dt; t.life -= dt;
+        if (t.life <= 0) state.fx.comicTexts.splice(i, 1);
+      }
+
+      if (state.fx.lightFlicker > 0) state.fx.lightFlicker = Math.max(0, state.fx.lightFlicker - dt);
+      if (state.fx.acMist > 0) state.fx.acMist = Math.max(0, state.fx.acMist - dt);
+      if (state.fx.acHandprint > 0) state.fx.acHandprint = Math.max(0, state.fx.acHandprint - dt);
+      if (state.fx.speakerWaves > 0) state.fx.speakerWaves = Math.max(0, state.fx.speakerWaves - dt);
+      if (state.fx.waterBlood > 0) state.fx.waterBlood = Math.max(0, state.fx.waterBlood - dt);
+      if (state.fx.waterHand > 0) state.fx.waterHand = Math.max(0, state.fx.waterHand - dt);
+      if (state.fx.wigGhost > 0) state.fx.wigGhost = Math.max(0, state.fx.wigGhost - dt);
+      if (state.fx.wigCeiling > 0) state.fx.wigCeiling = Math.max(0, state.fx.wigCeiling - dt);
+
+      for (let i = state.fx.printerPapers.length - 1; i >= 0; i--) {
+        const p = state.fx.printerPapers[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 170 * dt; p.rot += p.vrot * dt; p.life -= dt;
+        if (p.life <= 0) state.fx.printerPapers.splice(i, 1);
+      }
+      for (let i = state.fx.acSnow.length - 1; i >= 0; i--) {
+        const s = state.fx.acSnow[i];
+        s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+        if (s.life <= 0 || s.y > CH) state.fx.acSnow.splice(i, 1);
+      }
+
+      if (state.screen !== 'PHASE1') return;
+
+      state.elapsedP1 += dt;
+      if (state.elapsedP1 >= PHASE1_DURATION) {
+        enterPhase2();
+        return;
+      }
+
+      if (state.stunTimer > 0) state.stunTimer = Math.max(0, state.stunTimer - dt);
+      if (state.tamperTimer > 0) state.tamperTimer = Math.max(0, state.tamperTimer - dt);
+
+      if (state.holdingWork && state.stunTimer <= 0) {
+        const isBoost = state.bossState === 'EVENT' && state.activeEvent === 'HOVER_DESK';
+        const prevW = state.workProgress;
+        state.workProgress += (isBoost ? 25.0 : 12.5) * dt;
+        sfx.playTyping(isBoost);
+        if (prevW < state.workTarget && state.workProgress >= state.workTarget && !state.reachedTargetChime) {
+          state.reachedTargetChime = true;
+          sfx.playOverworkChime();
+          spawnComicText('👑 捲王覺醒！', CW * 0.52, CH * 0.58, '#d9935a', 20, -0.06);
+          showToast('👑 工作達標！繼續扮工可無限疊加【金色捲王】收工加成！', 2000);
+        }
+      }
+
+      if (state.bossState === 'EVENT_WARNING') {
+        state.eventWarningTimer -= dt;
+        if (state.eventWarningTimer <= 0) activatePendingEvent();
+      } else if (state.bossState === 'EVENT') {
+        state.eventTimer -= dt;
+        if ((state.activeEvent === 'FAKE_OUT' || state.activeEvent === 'HOVER_DESK') && state.tamperTimer > 0 && state.stunTimer <= 0) {
+          handleCaught(state.activeTrapKey);
+        }
+        if (state.eventTimer <= 0) endCurrentP1Event();
+      } else {
+        state.eventCooldown -= dt;
+        state.bossTimer -= dt;
+
+        if (state.bossState === 'PATROL') {
+          state.bossWalkPhase += dt * 7.5;
+          state.bossX += state.bossDir * 0.08 * dt;
+          if (state.bossX > 0.42) { state.bossX = 0.42; state.bossDir = -1; }
+          if (state.bossX < 0.14) { state.bossX = 0.14; state.bossDir = 1; }
+
+          if (state.eventCooldown <= 0 && (PHASE1_DURATION - state.elapsedP1) > 7.5) {
+            startEventForeshadowing();
+          } else if (state.bossTimer <= 0) {
+            state.bossState = 'WARNING';
+            state.bossTimer = 1.05;
+            state.safeComplimentGiven = false;
+            bossInsetPanel.classList.add('inset-alert');
+            sfx.playWarnHeartbeat();
+          }
+        } else if (state.bossState === 'WARNING') {
+          if (state.bossTimer <= 0) {
+            state.bossState = 'CHECKING';
+            state.bossTimer = 1.75;
+            bossInsetPanel.classList.remove('inset-alert');
+          }
+        } else if (state.bossState === 'CHECKING') {
+          if (state.tamperTimer > 0 && state.stunTimer <= 0) {
+            handleCaught(state.activeTrapKey);
+          } else if (state.holdingWork && !state.safeComplimentGiven) {
+            state.safeComplimentGiven = true;
+            state.bossSpeech = '嗯，好勤力，繼續！';
+            state.bossSpeechTimer = 1.4;
+          }
+          if (state.bossTimer <= 0) {
+            state.bossState = 'PATROL';
+            state.bossTimer = 2.4 + Math.random() * 2.0;
+          }
+        }
+      }
+
+      updateP1UI();
+    }
+
+    // ==================== 19. 啟動 60FPS 主迴圈 ====================
+    let lastTime = performance.now();
+    function gameLoop(now) {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+      update(dt);
+      drawMainStage();
+      drawBossInsetPanel();
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      renderSpriteSlotsUI();
+      renderStartThumbStrip();
+      requestAnimationFrame(gameLoop);
+    });
+  </script>
+</body>
+</html>
